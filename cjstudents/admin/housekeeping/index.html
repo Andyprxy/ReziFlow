@@ -1,0 +1,461 @@
+<style>
+    /* ---------------------------------------------------
+       FLUID COMPACT LAYOUT & SIDEBAR CONFIG
+       --------------------------------------------------- */
+    .glass-segmented {
+        background: rgba(230, 230, 235, 0.45); backdrop-filter: blur(20px); border-radius: 12px; padding: 3px; 
+        border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: inset 0 1px 4px rgba(0,0,0,0.03); 
+        display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center;
+    }
+    
+    .glass-seg-btn {
+        padding: 4px 10px; font-size: 0.65rem; font-weight: 700; color: #64748b; border-radius: 8px; 
+        transition: all 0.2s ease; cursor: pointer; display: flex; align-items: center; gap: 4px; border: 1px solid transparent;
+    }
+    @media (min-width: 640px) { .glass-seg-btn { padding: 6px 12px; font-size: 0.7rem; gap: 6px; border-radius: 10px; } }
+    .glass-seg-btn:hover:not(.active) { background: rgba(255, 255, 255, 0.4); color: #334155; }
+    .glass-seg-btn.active {
+        background: rgba(255, 255, 255, 0.95); color: #1d1d1f; box-shadow: 0 2px 6px rgba(0,0,0,0.04); border: 1px solid rgba(255, 255, 255, 1);
+    }
+    .glass-seg-btn.active.accent-blue { color: #0071e3; } 
+    .glass-seg-btn.active.accent-emerald { color: #10b981; }
+    .glass-seg-btn.active.accent-rose { color: #e11d48; }
+
+    /* Right Sidebar */
+    .hub-sidebar { width: 22%; max-width: 240px; min-width: 180px; flex-shrink: 0; display: flex; flex-direction: column; gap: 0.75rem; transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), min-width 0.4s; position: relative; }
+    .hub-sidebar.collapsed { width: 48px !important; min-width: 48px !important; }
+    .hub-sidebar.collapsed .nav-text { display: none !important; }
+    .hub-sidebar.collapsed .nav-block { padding: 6px !important; }
+    .hub-sidebar.collapsed .block-btn { padding: 10px 0 !important; justify-content: center !important; }
+    .hub-sidebar.collapsed .block-btn i { margin: 0 !important; font-size: 1.1rem; }
+    
+    .nav-block { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 1); box-shadow: 0 4px 20px -10px rgba(0,0,0,0.05); border-radius: 14px; padding: 8px; transition: all 0.3s ease; }
+    .block-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 0.65rem; font-weight: 700; transition: all 0.2s ease; cursor: pointer; white-space: nowrap; overflow: hidden; }
+    
+    /* Compact Table Constraints */
+    .compact-table th { padding: 8px 10px; font-size: 0.55rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 800; color: #94a3b8; border-bottom: 1px solid rgba(226, 232, 240, 0.5); white-space: nowrap; }
+    .compact-table td { padding: 6px 10px; border-bottom: 1px solid rgba(226, 232, 240, 0.4); vertical-align: middle; font-size: 0.65rem; white-space: nowrap; }
+    .glass-panel { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05); border-radius: 20px; }
+    
+    /* Specific Feedback UI */
+    .status-badge { padding: 3px 6px; font-size: 0.55rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; border-radius: 6px; display: inline-block; }
+    .status-complaint { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; }
+    .status-commendation { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    
+    .pie-chart-container { position: relative; width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(#10b981 0% 0%, #e11d48 0% 100%); box-shadow: 0 4px 15px rgba(0,0,0,0.05), inset 0 2px 5px rgba(255,255,255,0.5); transition: background 0.5s ease-out; margin: 0 auto; }
+    .pie-chart-inner { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50px; height: 50px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+    
+    .retractable-wrapper { transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, margin 0.4s ease; max-height: 200px; opacity: 1; overflow: hidden; }
+    .retractable-wrapper.collapsed { max-height: 0; opacity: 0; margin-top: 0; margin-bottom: 0; }
+    
+    /* High-End Modals */
+    .modal-overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; background: rgba(29, 29, 31, 0.4); backdrop-filter: blur(12px); z-index: 3000; display: flex; align-items: center; justify-content: center; position: fixed; inset: 0; padding: 1rem; }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-content { transform: scale(0.95) translateY(20px); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1); background: #ffffff; border-radius: 24px; padding: 1.25rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); max-height: 90vh; overflow-y: auto; width: 100%; }
+    .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+</style>
+
+<!-- Main Component Structure -->
+<div class="flex-1 flex flex-col sm:flex-row w-full h-full min-h-0 gap-3 overflow-hidden relative">
+    
+    <!-- Canvas (Left) -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0 overflow-y-auto custom-scroll pr-1 pb-10">
+        
+        <!-- Primary KPI View Switcher -->
+        <div class="flex justify-start sm:justify-center w-full mb-3 z-10 relative shrink-0">
+            <div class="glass-segmented shadow-sm bg-white/50 backdrop-blur-md max-w-full overflow-x-auto custom-scroll">
+                <button onclick="window.setFbFilter('All')" id="fb-btn-all" class="glass-seg-btn active accent-blue text-[9px] sm:text-[10px]">
+                    <i class="fa-solid fa-list-check"></i> All Reports
+                </button>
+                <div class="w-px h-4 bg-slate-300/50 mx-1"></div>
+                <button onclick="window.setFbFilter('Complaint')" id="fb-btn-complaint" class="glass-seg-btn accent-rose text-[9px] sm:text-[10px]">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Complaints
+                </button>
+                <div class="w-px h-4 bg-slate-300/50 mx-1"></div>
+                <button onclick="window.setFbFilter('Commendation')" id="fb-btn-commendation" class="glass-seg-btn accent-emerald text-[9px] sm:text-[10px]">
+                    <i class="fa-solid fa-award"></i> Commendations
+                </button>
+            </div>
+        </div>
+
+        <!-- Data Grid -->
+        <div class="glass-panel rounded-[20px] lg:rounded-[24px] overflow-hidden mt-1 shrink-0 flex flex-col">
+            
+            <div class="px-3 py-3 border-b border-white/60 flex flex-col xl:flex-row gap-3 justify-between xl:items-center bg-white/50 backdrop-blur-md">
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="w-7 h-7 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shadow-sm"><i class="fa-solid fa-comments text-xs"></i></div>
+                    <h3 class="font-black text-slate-800 text-xs sm:text-sm whitespace-nowrap">Resident Feedback Ledger</h3>
+                </div>
+                
+                <div class="flex items-center gap-2 flex-wrap xl:flex-nowrap justify-end w-full xl:w-auto">
+                    <!-- Download Report Button -->
+                    <button onclick="window.downloadFbReport()" class="bg-[#1d1d1f] hover:bg-[#333336] text-white font-bold px-3 py-1.5 rounded-lg shadow-md flex items-center gap-1.5 shrink-0 text-[10px] transition-all">
+                        <i class="fa-solid fa-download"></i> <span class="hidden sm:inline">Export</span>
+                    </button>
+
+                    <div class="relative w-full sm:w-48">
+                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 transform -translate-y-1/2 text-slate-400 text-[9px]"></i>
+                        <input type="text" id="search-fb" onkeyup="window.filterTable('search-fb', 'fb-body')" placeholder="Search rooms, students..." class="w-full bg-white/80 border border-slate-200 rounded-lg py-1 pl-7 pr-2 text-[10px] outline-none focus:border-teal-400 shadow-sm">
+                    </div>
+                    <button onclick="if(typeof window.fetchFeedbackData === 'function') window.fetchFeedbackData(true);" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold px-2 py-1 rounded-lg shadow-sm flex items-center text-[10px]"><i class="fa-solid fa-rotate text-teal-500"></i></button>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto custom-scroll bg-white/40 backdrop-blur-sm max-h-[65vh]">
+                <table class="w-full text-left border-collapse compact-table min-w-[800px]">
+                    <thead class="bg-white/70 sticky top-0 backdrop-blur-md z-10 shadow-sm border-b border-slate-200/40 text-[9px]">
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Student ID</th>
+                            <th>Room</th>
+                            <th>Description</th>
+                            <th class="text-center">Picture</th>
+                            <th class="text-center">Classification</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fb-body" class="divide-y divide-slate-100/50"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR (Default Open on Desktop) -->
+    <div id="fb-right-sidebar" class="hub-sidebar bg-transparent shrink-0">
+        <div class="nav-block flex items-center justify-between !p-1.5 bg-white/80 cursor-pointer hover:bg-white transition-colors" onclick="window.toggleFbSidebar()">
+            <div class="flex items-center gap-1.5 w-full">
+                <div class="w-7 h-7 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-[8px] shadow-sm flex items-center justify-center text-white text-[10px] shrink-0"><i class="fa-solid fa-chart-pie"></i></div>
+                <div class="flex flex-col flex-1 overflow-hidden nav-text">
+                    <span class="font-black text-[10px] tracking-tight text-slate-900 leading-none truncate">Feedback<span class="text-teal-500">Ops</span></span>
+                    <span class="text-[6px] font-bold tracking-widest text-slate-400 uppercase mt-0.5 truncate">Efficiency Metrics</span>
+                </div>
+            </div>
+            <i id="fb-sidebar-toggle-icon" class="fa-solid fa-chevron-right text-slate-300 text-[8px] pr-1"></i>
+        </div>
+
+        <!-- Live Analytics Block -->
+        <div class="nav-block bg-white/80 nav-text">
+            <div class="flex justify-between items-center w-full mb-1 border-b border-slate-100 pb-1">
+                <span class="text-[7px] font-bold tracking-widest text-slate-400 uppercase">Feedback Distribution</span>
+                <button onclick="window.toggleFbProgress()" class="w-4 h-4 rounded-full hover:bg-slate-100 text-slate-400 flex items-center justify-center transition-colors"><i id="fb-progress-toggle-icon" class="fa-solid fa-chevron-up text-[8px]"></i></button>
+            </div>
+
+            <div class="flex justify-center mt-2 mb-1">
+                <div class="glass-segmented scale-[0.85] origin-center bg-slate-50">
+                    <button onclick="window.filterFbRegion('All')" id="fb-reg-tab-all" class="glass-seg-btn active accent-teal text-[8px] !px-2 py-0.5">All</button>
+                    <button onclick="window.filterFbRegion('East')" id="fb-reg-tab-east" class="glass-seg-btn text-[8px] !px-2 py-0.5">East</button>
+                    <button onclick="window.filterFbRegion('West')" id="fb-reg-tab-west" class="glass-seg-btn text-[8px] !px-2 py-0.5">West</button>
+                </div>
+            </div>
+            
+            <!-- Progress Bar Container -->
+            <div id="fb-progress-wrapper" class="retractable-wrapper">
+                
+                <div class="py-3 flex justify-center">
+                    <div id="sidebar-fb-pie" class="pie-chart-container scale-[0.8]">
+                        <div class="pie-chart-inner">
+                            <span id="sidebar-fb-pct" class="text-xs font-black text-slate-800 leading-none">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+                    <div class="bg-rose-50 border border-rose-100 p-1.5 rounded-lg text-center shadow-sm"><p class="text-[7px] font-bold text-rose-600 uppercase tracking-widest mb-0.5">Complaints</p><p id="fb-stat-complaints" class="text-sm font-black text-slate-800 leading-tight">0</p></div>
+                    <div class="bg-emerald-50 border border-emerald-100 p-1.5 rounded-lg text-center shadow-sm"><p class="text-[7px] font-bold text-emerald-600 uppercase tracking-widest mb-0.5">Commendations</p><p id="fb-stat-commendations" class="text-sm font-black text-slate-800 leading-tight">0</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- HOUSEKEEPING MODALS                        -->
+<!-- ========================================== -->
+
+<!-- Image Lightbox Modal -->
+<div id="imageLightboxModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('active')">
+    <div class="modal-content !max-w-2xl !bg-transparent !shadow-none !border-none flex flex-col items-center relative">
+        <button onclick="document.getElementById('imageLightboxModal').classList.remove('active')" class="absolute -top-10 right-0 w-8 h-8 bg-white/20 hover:bg-white/40 border border-white/40 rounded-full flex items-center justify-center text-white transition-colors z-20"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <img id="lightbox-img" src="" alt="Proof" class="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl border-4 border-white/20">
+    </div>
+</div>
+
+<script>
+    // ----------------------------------------------------
+    // STATE & CONFIG
+    // ----------------------------------------------------
+    window.fbFilterStatus = 'All'; // All, Complaint, Commendation
+    window.fbRegion = 'All'; // All, East, West
+
+    window.toggleFbSidebar = function() {
+        const sidebar = document.getElementById('fb-right-sidebar');
+        if(sidebar) {
+            sidebar.classList.toggle('collapsed');
+            const icon = document.getElementById('fb-sidebar-toggle-icon');
+            if(icon) {
+                if(sidebar.classList.contains('collapsed')) { icon.className = "fa-solid fa-chevron-left text-slate-300 text-[8px] pr-1"; } 
+                else { icon.className = "fa-solid fa-chevron-right text-slate-300 text-[8px] pr-1"; }
+            }
+        }
+    };
+
+    if (window.innerWidth < 768) { window.toggleFbSidebar(); }
+
+    window.toggleFbProgress = function() {
+        const wrapper = document.getElementById('fb-progress-wrapper');
+        const icon = document.getElementById('fb-progress-toggle-icon');
+        wrapper.classList.toggle('collapsed');
+        if(wrapper.classList.contains('collapsed')) { icon.classList.replace('fa-chevron-up', 'fa-chevron-down'); } 
+        else { icon.classList.replace('fa-chevron-down', 'fa-chevron-up'); }
+    };
+
+    window.filterTable = function(inputId, tbodyId) {
+        const input = document.getElementById(inputId); const filter = input.value.toLowerCase(); const tbody = document.getElementById(tbodyId); if(!tbody) return;
+        const tr = tbody.getElementsByTagName('tr');
+        for (let i = 0; i < tr.length; i++) {
+            if (tr[i].classList.contains('no-results')) continue;
+            tr[i].style.display = tr[i].textContent.toLowerCase().includes(filter) ? '' : 'none';
+        }
+    };
+
+    window.openImageLightbox = function(url) {
+        document.getElementById('lightbox-img').src = url;
+        document.getElementById('imageLightboxModal').classList.add('active');
+    };
+
+    // ----------------------------------------------------
+    // INDEPENDENT DATA PIPELINE (Bypasses parent strict filters)
+    // ----------------------------------------------------
+    window.fetchFeedbackData = async function(forcedRefresh = false) {
+        const body = document.getElementById('fb-body');
+        if (forcedRefresh && body) { body.innerHTML = '<tr><td colspan="7" class="p-8 text-center"><i class="fa-solid fa-circle-notch fa-spin text-teal-500 text-2xl"></i></td></tr>'; }
+        
+        try {
+            // Aggressive Cache-Busting added directly to the URL and Headers
+            const cacheBuster = `_t=${new Date().getTime()}`;
+            const res = await fetch(`https://n8n.automania.cloud/webhook/housekept?${cacheBuster}`, { 
+                method: 'GET',
+                headers: { 
+                    'Accept': 'application/json',
+                    'Cache-Control': 'no-cache, no-store, must-revalidate',
+                    'Pragma': 'no-cache',
+                    'Expires': '0'
+                }
+            });
+            
+            if (res.ok) {
+                let rawData = await res.json();
+                let arr = [];
+                
+                // Fortified array extraction independent of main OS constraints
+                if (typeof rawData === 'string') rawData = JSON.parse(rawData);
+                if (rawData.data && Array.isArray(rawData.data)) rawData = rawData.data;
+                
+                if (Array.isArray(rawData)) { arr = rawData.flat(Infinity); } 
+                else if (typeof rawData === 'object') { arr = [rawData]; }
+                
+                // Flatten n8n json property if wrapped
+                arr = arr.map(i => i.json ? i.json : i);
+
+                // Filter out empty rows, but allow anything with a Room, Desc, or Image
+                arr = arr.filter(i => i && (i.Room || i.Description || i.Image_URL || i.Student_Number));
+
+                window.globalHousekeepingData = arr.map((item, idx) => {
+                    // Smart Feedback Classification Engine
+                    let type = 'Complaint';
+                    const rawType = String(item.Type || item.Feedback_Type || '').toLowerCase();
+                    const desc = String(item.Description || item.Notes || '').toLowerCase();
+                    
+                    if (rawType.includes('commendation') || rawType.includes('good') || desc.includes('good') || desc.includes('clean') || desc.includes('excellent')) {
+                        // Ensure "not clean" doesn't get flagged as a Commendation
+                        if (!desc.includes('not clean') && !desc.includes('dirty')) {
+                            type = 'Commendation';
+                        }
+                    }
+
+                    // Explicitly maps Image_URL based on your webhook
+                    const imgTarget = item.Image_URL || item.Image || item.Photo || item.Proof || '';
+
+                    return {
+                        id: item.row_number ? `row-${item.row_number}` : `fb-${idx}`,
+                        Timestamp: item.Timestamp || item.Date || new Date().toISOString(),
+                        Student_Number: item.Student_Number || '--',
+                        Room: item.Room || item.Location || '--',
+                        Description: item.Description || item.Notes || 'No description provided',
+                        Image: imgTarget,
+                        Type: type,
+                        Status: item.Status || 'Pending'
+                    };
+                });
+
+                if(forcedRefresh && typeof window.showToast === 'function') window.showToast('Feedback ledger refreshed.', 'success');
+            }
+        } catch (error) {
+            console.error("Fetch Error Details:", error);
+        }
+        window.renderHousekeepingData();
+    };
+
+    // ----------------------------------------------------
+    // RENDERING LOGIC MATRIX
+    // ----------------------------------------------------
+    window.setFbFilter = function(filter) {
+        window.fbFilterStatus = filter;
+        ['All', 'Complaint', 'Commendation'].forEach(tab => {
+            const el = document.getElementById(`fb-btn-${tab.toLowerCase()}`);
+            if(el) el.classList.remove('active', 'accent-blue', 'accent-emerald', 'accent-rose');
+        });
+        const activeEl = document.getElementById(`fb-btn-${filter.toLowerCase()}`);
+        if(activeEl) {
+            activeEl.classList.add('active');
+            if(filter === 'All') activeEl.classList.add('accent-blue');
+            if(filter === 'Commendation') activeEl.classList.add('accent-emerald');
+            if(filter === 'Complaint') activeEl.classList.add('accent-rose');
+        }
+        window.renderHousekeepingData();
+    };
+
+    window.filterFbRegion = function(region) {
+        window.fbRegion = region;
+        ['All', 'East', 'West'].forEach(r => {
+            const el = document.getElementById(`fb-reg-tab-${r.toLowerCase()}`);
+            if(el) el.classList.remove('active', 'accent-teal');
+        });
+        const activeEl = document.getElementById(`fb-reg-tab-${region.toLowerCase()}`);
+        if(activeEl) activeEl.classList.add('active', 'accent-teal');
+        window.renderHousekeepingData();
+    };
+
+    window.markFbAcknowledged = function(id) {
+        if(!window.globalHousekeepingData) return;
+        const target = window.globalHousekeepingData.find(i => i.id === id);
+        if(target) {
+            target.Status = 'Acknowledged';
+            window.renderHousekeepingData();
+            if(typeof window.showToast === 'function') window.showToast("Feedback marked as acknowledged.");
+        }
+    };
+
+    window.renderHousekeepingData = function() {
+        const tbody = document.getElementById('fb-body');
+        if (!tbody || !window.globalHousekeepingData) return;
+
+        let htmlStr = '';
+        let totalCommendations = 0; let totalComplaints = 0;
+
+        // Apply Region Filtering
+        let regionFiltered = window.globalHousekeepingData.filter(item => {
+            if (window.fbRegion === 'All') return true;
+            const rm = String(item.Room).trim().toUpperCase();
+            if (window.fbRegion === 'East') return rm.startsWith('E');
+            if (window.fbRegion === 'West') return rm.startsWith('W');
+            return true;
+        });
+
+        // Tally Data for Sidebar
+        regionFiltered.forEach(item => {
+            if (item.Type === 'Commendation') totalCommendations++; else totalComplaints++;
+        });
+
+        const totalTasks = totalComplaints + totalCommendations;
+        const commendationPct = totalTasks === 0 ? 0 : Math.round((totalCommendations / totalTasks) * 100);
+        
+        // Sync Sidebar Dashboard
+        if (document.getElementById('sidebar-fb-pct')) document.getElementById('sidebar-fb-pct').textContent = `${commendationPct}%`;
+        if (document.getElementById('sidebar-fb-pie')) {
+            document.getElementById('sidebar-fb-pie').style.background = `conic-gradient(#10b981 0% ${commendationPct}%, #e11d48 ${commendationPct}% 100%)`;
+        }
+        if (document.getElementById('fb-stat-complaints')) document.getElementById('fb-stat-complaints').textContent = totalComplaints;
+        if (document.getElementById('fb-stat-commendations')) document.getElementById('fb-stat-commendations').textContent = totalCommendations;
+
+        // Apply Classification Filtering
+        let tableFiltered = regionFiltered.filter(item => {
+            if (window.fbFilterStatus === 'Commendation') return item.Type === 'Commendation';
+            if (window.fbFilterStatus === 'Complaint') return item.Type === 'Complaint';
+            return true;
+        });
+
+        // Safely sort by Date
+        tableFiltered.sort((a, b) => {
+            const timeA = new Date(a.Timestamp).getTime();
+            const timeB = new Date(b.Timestamp).getTime();
+            return (isNaN(timeB) ? 0 : timeB) - (isNaN(timeA) ? 0 : timeA);
+        });
+
+        if (tableFiltered.length === 0) {
+            tbody.innerHTML = `<tr class="no-results"><td colspan="7" class="p-10 text-center text-slate-400 font-bold text-[10px]">No feedback logged for this view.</td></tr>`;
+        } else {
+            tableFiltered.forEach(item => {
+                const isCommendation = item.Type === 'Commendation';
+                const statusBadge = isCommendation 
+                    ? `<span class="status-badge status-commendation"><i class="fa-solid fa-award"></i> Commendation</span>` 
+                    : `<span class="status-badge status-complaint"><i class="fa-solid fa-triangle-exclamation"></i> Complaint</span>`;
+
+                const actionBtn = item.Status !== 'Acknowledged'
+                    ? `<button onclick="window.markFbAcknowledged('${item.id}')" class="bg-white border border-teal-200 hover:bg-teal-50 text-teal-600 text-[8px] font-bold px-2.5 py-1.5 rounded-lg transition-all shadow-sm flex items-center gap-1.5 ml-auto"><i class="fa-solid fa-check"></i> Acknowledge</button>`
+                    : `<span class="text-[8px] font-bold text-slate-400 border border-dashed border-slate-300 bg-white/50 px-2 py-1 rounded-lg">Acknowledged</span>`;
+                    
+                const dateObj = typeof window.formatSafeDate === 'function' ? window.formatSafeDate(item.Timestamp) : { date: new Date().toLocaleDateString(), time: '' };
+                const dateStr = dateObj.date !== '--' ? dateObj.date + ' ' + dateObj.time : 'Just Now';
+                
+                // High-End Image Preview Rendering
+                let imgEl = '<div class="w-8 h-8 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-300 mx-auto"><i class="fa-solid fa-image-slash text-[10px]"></i></div>';
+                if (item.Image && String(item.Image).length > 10 && String(item.Image).startsWith('http')) {
+                    const safeUrl = String(item.Image).replace(/'/g, "\\'");
+                    imgEl = `<img src="${item.Image}" onclick="window.openImageLightbox('${safeUrl}')" class="w-8 h-8 rounded-md object-cover border border-slate-200 cursor-pointer hover:border-teal-400 transition-colors shadow-sm mx-auto" alt="Proof">`;
+                }
+
+                htmlStr += `
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="text-slate-400 font-medium text-[9px]">${dateStr}</td>
+                        <td class="font-mono text-slate-600 text-[9px]">${item.Student_Number}</td>
+                        <td class="font-black text-slate-800 text-[10px]"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i> ${item.Room}</td>
+                        <td class="text-slate-600 text-[9px] max-w-[200px] truncate" title="${item.Description}">${item.Description}</td>
+                        <td class="w-12 text-center">${imgEl}</td>
+                        <td class="text-center">${statusBadge}</td>
+                        <td class="text-right">${actionBtn}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = htmlStr;
+        }
+    };
+
+    window.downloadFbReport = function() {
+        const searchVal = document.getElementById('search-fb')?.value.toLowerCase() || '';
+        let csvContent = "data:text/csv;charset=utf-8,";
+        let filename = `ReziFlow_Feedback_Ledger`;
+
+        csvContent += "Timestamp,Student ID,Room,Description,Image Link,Classification,Internal Status\n";
+        
+        let baseData = window.globalHousekeepingData || [];
+        
+        let filteredData = baseData.filter(item => {
+            const rm = String(item.Room).trim().toUpperCase();
+            if (window.fbRegion === 'East' && !rm.startsWith('E')) return false;
+            if (window.fbRegion === 'West' && !rm.startsWith('W')) return false;
+            
+            if (window.fbFilterStatus === 'Commendation' && item.Type !== 'Commendation') return false;
+            if (window.fbFilterStatus === 'Complaint' && item.Type !== 'Complaint') return false;
+            
+            return JSON.stringify(item).toLowerCase().includes(searchVal);
+        });
+        
+        filteredData.sort((a, b) => new Date(b.Timestamp || 0).getTime() - new Date(a.Timestamp || 0).getTime());
+
+        if(filteredData.length === 0) return typeof window.showToast === 'function' ? window.showToast("No data to export.", "error") : alert("No data");
+
+        filteredData.forEach(item => {
+            const cleanDesc = String(item.Description || '').replace(/"/g, '""');
+            csvContent += `"${item.Timestamp || ''}","${item.Student_Number || ''}","${item.Room || ''}","${cleanDesc}","${item.Image || 'N/A'}","${item.Type || 'Unknown'}","${item.Status || 'Pending'}"\n`;
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a"); link.setAttribute("href", encodedUri); link.setAttribute("download", `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    };
+
+    // Auto-Fetch Initialization (hooked into the core OS logic)
+    window.renderHousekeepingData = window.renderHousekeepingData;
+    setTimeout(() => { window.fetchFeedbackData(false); }, 200);
+</script>

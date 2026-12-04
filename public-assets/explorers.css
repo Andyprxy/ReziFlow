@@ -1,0 +1,44 @@
+.rx-section{padding-block:clamp(3rem,7vw,7rem);color:#153b2c}
+.rx-heading{max-width:52rem;margin-bottom:clamp(1.4rem,3vw,3rem)}
+.rx-heading h2{font-size:clamp(2.1rem,5vw,4.4rem);line-height:1.02;letter-spacing:-.055em;margin:.25em 0}
+.rx-heading>p:last-child,.rx-description p,.rx-player p{color:#435c50;font-size:1.03rem;line-height:1.65;max-width:49ch}
+.rx-layout{display:grid;grid-template-columns:minmax(15rem,.72fr) minmax(0,1.48fr);gap:clamp(1.5rem,4vw,4rem);align-items:center;border-block:1px solid #cbd8cf;padding-block:clamp(1.5rem,4vw,3rem)}
+.rx-controls{max-width:31rem;min-width:0}
+.rx-controls label,.rx-label{display:block;font-size:.875rem;font-weight:650;color:#365546;margin:0 0 .45rem}
+.rx-controls select{width:100%;max-width:27rem;height:3rem;border:1px solid #8ba493;background-color:white;border-radius:8px;color:#173b2e;padding:.5rem 2.4rem .5rem .85rem;font:inherit;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12' viewBox='0 0 16 12'%3E%3Cpath d='m3 4 5 5 5-5' fill='none' stroke='%232a503b' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .85rem center}
+.rx-label{margin-top:1.3rem}
+.rx-choices{display:flex;flex-wrap:wrap;gap:.35rem}
+.rx-choices button{font:inherit;font-size:.875rem;background:transparent;color:#2e533c;border:1px solid #a8b9aa;border-radius:2rem;padding:.47rem .8rem;cursor:pointer}
+.rx-choices button[aria-pressed=true]{color:white;background:#174a36;border-color:#174a36}
+.rx-choices button:hover{box-shadow:inset 0 0 0 1px #46775b}
+.rx-choices [hidden]{display:none}
+.rx-description{margin:clamp(1.3rem,3vw,2rem) 0 1.2rem}
+.rx-description h3{font-size:clamp(1.4rem,2.45vw,2.1rem);line-height:1.1;letter-spacing:-.045em;margin:0 0 .55rem}
+.rx-description p{margin:0}
+.rx-open{background:#173f30!important;color:#fff!important}
+.rx-controls noscript details{margin-top:1rem}
+.rx-figure{margin:0;background:#e5ece5;border:1px solid #d7e3d8;border-radius:14px;padding:clamp(.7rem,2.6vw,2.3rem);min-width:0}
+.rx-device{overflow:hidden;border-radius:10px;border:3px solid #30463b;box-shadow:0 9px 21px #223d2e20;background:#fff}
+.rx-device img{display:block;width:100%;height:auto}
+.rx-figure figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem 1rem;font-size:.8125rem;line-height:1.4;margin-top:1rem;color:#364f40}
+.rx-mobile .rx-device{max-width:clamp(9.5rem,27vw,14.75rem);margin:auto;border-width:5px;border-radius:22px}
+.rx-destinations{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.rx-destinations a{color:#153b2c;text-decoration:none;display:flex;flex-direction:column;padding:clamp(1rem,3vw,2.5rem);border-radius:12px;background:#e6eee5;gap:.6rem}
+.rx-destinations a:first-child{background:#194b36;color:#f4f8f0}
+.rx-destinations span{font-size:.8rem;font-weight:600}
+.rx-destinations strong{font-size:clamp(1.6rem,3vw,2.65rem);font-weight:560;letter-spacing:-.05em;line-height:1.08}
+.rx-destinations small{font-size:.94rem}
+.rx-destinations a:hover strong{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.15em}
+.rx-film{border-top:1px solid #b7c7bb}
+.rx-film:last-child{border-bottom:1px solid #b7c7bb}
+.rx-film summary{display:flex;align-items:center;gap:clamp(.5rem,2vw,1.7rem);cursor:pointer;list-style:none;padding:1.05rem 0}
+.rx-film summary::-webkit-details-marker{display:none}
+.rx-film summary strong{font-size:clamp(1rem,1.85vw,1.65rem);font-weight:550;letter-spacing:-.035em}
+.rx-film summary>span:last-child{margin-left:auto;color:#476151;font-size:.85rem;white-space:nowrap}
+.rx-play{width:2.2rem;height:2.2rem;display:grid;place-items:center;background:#c9e2c8;border-radius:50%;font-size:1.25rem;flex:none}
+.rx-film[open] .rx-play{background:#173f30;color:white}
+.rx-player{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(12rem,1fr);gap:clamp(1rem,3vw,3rem);align-items:center;padding-bottom:1.3rem}
+.rx-player video{display:block;max-height:31rem;width:100%;height:auto;background:#17362b;border-radius:10px}
+.rx-player p{margin:0 0 .9rem}
+.rx-section :focus-visible,.rx-destinations a:focus-visible{outline:3px solid #437a56;outline-offset:4px}
+@media(max-width:760px){.rx-layout,.rx-player,.rx-destinations{grid-template-columns:1fr}.rx-controls{max-width:none}.rx-layout{gap:1.4rem}.rx-mobile .rx-device{max-width:11.5rem}.rx-figure{padding:1rem}.rx-figure figcaption{margin-top:.8rem}.rx-controls select{max-width:none}}

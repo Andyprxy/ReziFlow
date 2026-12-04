@@ -1,0 +1,511 @@
+{
+  "name": "RezFlow | 2027 check-in and scoped staff access",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "phumelela-2027-check-in",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rezflow.co.za"
+        }
+      },
+      "id": "2b48554b-787c-509c-b81a-f14d26cca38a",
+      "name": "Student POST",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7b78594b-6173-5da7-af69-0bc9634ed96b"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Also embedded in the n8n Code nodes, so both ends use the same field rules.\nconst genders = ['Male', 'Female'];\nconst residences = Object.freeze({phumelela:'Phumelela Residence', ekaya:'eKaya Student Accommodation'});\nconst reasons = ['Finishing my studies', 'Moving to another residence', 'Commuting from home', 'Financial reasons', 'Taking a study break', 'Other'];\nconst uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;\n\nfunction normalisePhone(value) {\n  let phone = String(value ?? '').trim().replace(/[\\s().-]/g, '');\n  if (phone.startsWith('00')) phone = '+' + phone.slice(2);\n  if (/^0\\d{9}$/.test(phone)) phone = '+27' + phone.slice(1);\n  return /^\\+[1-9]\\d{7,14}$/.test(phone) ? phone : '';\n}\n\nfunction validateSubmission(input, allowedGenders = genders) {\n  const bad = (error) => ({ok: false, error});\n  if (!input || typeof input !== 'object' || Array.isArray(input)) return bad('A questionnaire is required.');\n  const field = (key) => typeof input[key] === 'string' ? input[key].trim() : '';\n  const shortText = (value, limit) => value.length > 0 && value.length <= limit && !/[\\u0000-\\u001f\\u007f]/.test(value);\n  const submissionId = field('submissionId').toLowerCase();\n  if (!uuidPattern.test(submissionId)) return bad('The response reference is missing or invalid.');\n  const residence = field('residence');\n  if (!Object.hasOwn(residences, residence) || Number(input.intakeYear) !== 2027) return bad('Choose your residence for the 2027 intake.');\n  const firstName = field('firstName'), lastName = field('lastName');\n  const email = field('email').toLowerCase(), phone = normalisePhone(field('phone'));\n  const gender = field('gender'), room = field('room');\n  if (!shortText(firstName, 80) || !shortText(lastName, 80)) return bad('Enter your first name and surname.');\n  if (!shortText(email, 254) || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return bad('Enter a complete email address.');\n  if (!phone) return bad('Enter a 10-digit South African number or an international number with a country code.');\n  if (!allowedGenders.includes(gender) || !shortText(room, 32)) return bad('Choose a gender option and enter your current room.');\n  const returning = field('returning'), reservation = field('reservation');\n  const reason = field('reason'), reasonDetail = field('reasonDetail');\n  if (returning === 'yes') {\n    if (!['applied', 'not_applied'].includes(reservation) || reason || reasonDetail) return bad('Choose your reservation application status.');\n  } else if (returning === 'no') {\n    if (reservation !== 'not_applicable' || !reasons.includes(reason)) return bad('Choose your main reason for leaving.');\n    if (reason === 'Other' && !reasonDetail) return bad('Add a short explanation for your reason.');\n    if (reasonDetail.length > 500 || /[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/.test(reasonDetail)) return bad('Keep your feedback within 500 characters.');\n  } else {\n    return bad('Let us know whether you plan to return.');\n  }\n  return {ok: true, row: {submissionId, residence, intakeYear: 2027, firstName, lastName, email, phone, gender, room, returning, reservation, reason, reasonDetail}};\n}\n\nconst result = validateSubmission($input.first().json.body);\n// The trigger identifies the originating residence independently of the payload.\nconst host = $('eKaya Student POST').isExecuted ? 'ekaya' : 'phumelela';\nif (!result.ok || result.row.residence !== host) return [{json:{valid:false, error:result.error || 'Check the selected residence.'}}];\nreturn [{json:{valid:true, row:{...result.row, receivedAt:new Date().toISOString()}}}];\n"
+      },
+      "id": "0f4cf3e4-054c-5ce7-8e51-67b0a0bea190",
+      "name": "Validate questionnaire",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "216a63c4-d33e-5f18-9950-715fe360f9e2",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4a18331a-961f-500b-931d-13cd5c54c865",
+      "name": "Valid answers?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        445,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "private, no-store, max-age=0"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "15879970-1157-56ad-b6a3-e5c082e06aa2",
+      "name": "Confirm saved response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        970,
+        -130
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: $json.error } }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "private, no-store, max-age=0"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "90a064b1-84a1-544b-9016-e683a37b81f0",
+      "name": "Reject invalid answers",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        700,
+        130
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "phumelela-2027-responses",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rezflow.co.za"
+        }
+      },
+      "id": "485dae81-b7b7-5f5b-8dd8-e2aaad59d7e1",
+      "name": "Staff GET",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        425
+      ],
+      "webhookId": "76c43c88-6559-5e5a-ab3e-c1f89589357d"
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Responses_2027",
+          "mode": "name"
+        },
+        "operation": "read",
+        "options": {}
+      },
+      "id": "7754fe5a-bb7c-544d-a458-0bc20a1ea1b0",
+      "name": "Read response rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        225,
+        425
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Webhook Header Auth authenticates each scope BEFORE the private sheet is read.\nlet permittedResidences;\nif ($('Multi-residence Staff GET').isExecuted) permittedResidences = ['ekaya','phumelela'];\nelse if ($('eKaya Staff GET').isExecuted) permittedResidences = ['ekaya'];\nelse if ($('Staff GET').isExecuted) permittedResidences = ['phumelela'];\nelse throw new Error('Unrecognised staff scope.');\nconst aliases = new Map([['phumelela','phumelela'],['phumelela residence','phumelela'],['ekaya','ekaya'],['ekaya student accommodation','ekaya']]);\nconst columns = ['submissionId','receivedAt','intakeYear','firstName','lastName','email','phone','gender','room','returning','reservation','reason','reasonDetail'];\nconst seen = new Set(), responses = [];\nfor (const {json:raw} of $input.all()) {\n  const residence = aliases.get(String(raw.residence || '').trim().toLowerCase());\n  if (!permittedResidences.includes(residence) || Number(raw.intakeYear) !== 2027) continue;\n  const id = String(raw.submissionId || '').trim().toLowerCase();\n  if (id && seen.has(id)) continue;\n  if (id) seen.add(id);\n  const row = Object.fromEntries(columns.map(key => [key, raw[key] ?? '']));\n  responses.push({...row,residence});\n}\nreturn [{json:{ok:true,intakeYear:2027,permittedResidences,responses}}];"
+      },
+      "id": "c05f4ac5-441a-5830-b638-1a4fc13d12b2",
+      "name": "Prepare response log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        375
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "private, no-store, max-age=0"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d498d0a1-2c37-5b15-aca7-4ceb08101504",
+      "name": "Return response log",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        740,
+        350
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: \"The response service is unavailable. Please retry.\" } }}",
+        "options": {
+          "responseCode": 503,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "private, no-store, max-age=0"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d0e12f05-e4bf-50dc-8090-2b5e260cf40b",
+      "name": "Service unavailable",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        970,
+        190
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ekaya-2027-check-in",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rezflow.co.za"
+        }
+      },
+      "id": "329c165a-0dac-53cb-98b5-316ebe63abe9",
+      "name": "eKaya Student POST",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        80
+      ],
+      "webhookId": "9ff671c0-8768-52f9-91c7-09dc09edad90"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ekaya-2027-responses",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rezflow.co.za"
+        }
+      },
+      "id": "3cbd7d07-5c21-5172-ba6c-9bb6c936c213",
+      "name": "eKaya Staff GET",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        550
+      ],
+      "webhookId": "be7feb8a-39de-5ea0-902c-4395ce6da317"
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "residences-2027-responses",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rezflow.co.za"
+        }
+      },
+      "id": "89182c73-b44c-51b5-8c2a-99d2d558a4b1",
+      "name": "Multi-residence Staff GET",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        760
+      ],
+      "webhookId": "03ba25f3-9b10-5c1a-8fa4-ad631e2bd9de"
+    },
+    {
+      "name": "Store response under lock",
+      "id": "c4345a2d-cfe2-5777-9ed9-0f29c5e4b105",
+      "position": [
+        700,
+        -80
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.googleapis.com/v1/scripts/REPLACE_WITH_API_EXECUTABLE_DEPLOYMENT_ID:run",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { function:'storeQuestionnaire', parameters:[$json.row], devMode:false } }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Check store receipt",
+      "id": "8d31b131-c5b7-576d-8d8f-212413803b7f",
+      "position": [
+        530,
+        -100
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const operation = $input.first().json;\nconst result = operation.response?.result;\nconst reference = $('Validate questionnaire').first().json.row.submissionId;\nif (operation.done === true && !operation.error && result?.ok === true && result.submissionId === reference)\n  return [{json:{status:200, body:{ok:true,submissionId:reference}}}];\nif (operation.done === true && !operation.error && result?.code === 'idempotency_conflict')\n  return [{json:{status:409, body:{ok:false,code:'idempotency_conflict'}}}];\nreturn [{json:{status:503, body:{ok:false,error:'Unconfirmed save. Retry this response.'}}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Student POST": {
+      "main": [
+        [
+          {
+            "node": "Validate questionnaire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate questionnaire": {
+      "main": [
+        [
+          {
+            "node": "Valid answers?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid answers?": {
+      "main": [
+        [
+          {
+            "node": "Store response under lock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject invalid answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Staff GET": {
+      "main": [
+        [
+          {
+            "node": "Read response rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read response rows": {
+      "main": [
+        [
+          {
+            "node": "Prepare response log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Service unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare response log": {
+      "main": [
+        [
+          {
+            "node": "Return response log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Service unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "eKaya Student POST": {
+      "main": [
+        [
+          {
+            "node": "Validate questionnaire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "eKaya Staff GET": {
+      "main": [
+        [
+          {
+            "node": "Read response rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Multi-residence Staff GET": {
+      "main": [
+        [
+          {
+            "node": "Read response rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store response under lock": {
+      "main": [
+        [
+          {
+            "node": "Check store receipt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Service unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check store receipt": {
+      "main": [
+        [
+          {
+            "node": "Confirm saved response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Johannesburg",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "versionId": "ca93cd4b-5dd1-5eca-90f9-dc5e0c014fd5",
+  "tags": []
+}

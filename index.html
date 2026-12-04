@@ -1,474 +1,116 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReziFlow | The High-Performance PBSA Operating System</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
-        
-        body { 
-            font-family: 'Inter', sans-serif; 
-            scroll-behavior: smooth; 
-            background-color: #f8fafc;
-        }
-        
-        .gradient-text { 
-            background: linear-gradient(90deg, #3b82f6, #06b6d4); 
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent; 
-        }
-        
-        .bg-hero { 
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); 
-        }
-        
-        .glass-card { 
-            background: rgba(255, 255, 255, 0.03); 
-            backdrop-filter: blur(10px); 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-        }
-
-        .feature-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-
-        .workflow-line {
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
-            position: relative;
-        }
-
-        .workflow-line::after {
-            content: '';
-            position: absolute;
-            top: -4px;
-            left: 50%;
-            width: 10px;
-            height: 10px;
-            background: #06b6d4;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #06b6d4;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
-        }
-
-        /* Modal Styles */
-        .modal-overlay {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-        }
-        
-        .modal-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .modal-content {
-            transform: scale(0.95) translateY(20px);
-            opacity: 0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .modal-overlay.active .modal-content {
-            transform: scale(1) translateY(0);
-            opacity: 1;
-        }
-
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-    </style>
-</head>
-<body class="text-gray-800 antialiased">
-
-    <!-- MAIN LANDING PAGE (UNTOUCHED) -->
-    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-20 items-center">
-                <div class="flex-shrink-0 flex items-center gap-2">
-                    <i class="fa-solid fa-layer-group text-blue-600 text-2xl"></i>
-                    <span class="font-bold text-2xl tracking-tight text-slate-900">Rezi<span class="text-blue-600">Flow</span></span>
-                </div>
-                <div class="hidden md:flex space-x-8 items-center">
-                    <a href="#architecture" class="text-gray-600 hover:text-blue-600 font-medium transition-colors">Architecture</a>
-                    <a href="#automation" class="text-gray-600 hover:text-blue-600 font-medium transition-colors">Integration Engine</a>
-                    <a href="#roi" class="text-gray-600 hover:text-blue-600 font-medium transition-colors">ROI Dashboard</a>
-                    <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-medium transition-all shadow-md hover:shadow-lg">Deploy ReziFlow</button>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <section class="bg-hero text-white pt-32 pb-24 lg:pt-48 lg:pb-32 px-4 relative overflow-hidden">
-        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-            <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
-            <div class="absolute top-48 -left-24 w-72 h-72 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
-        </div>
-
-        <div class="max-w-5xl mx-auto text-center relative z-10">
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700 mb-8 text-sm font-medium text-cyan-400">
-                <i class="fa-solid fa-bolt"></i> The Next Generation PropTech Platform
-            </div>
-            <h1 class="text-5xl lg:text-7xl font-extrabold tracking-tight mb-6 leading-tight">
-                Engineered for Scale.<br>
-                <span class="gradient-text">Built for Living.</span>
-            </h1>
-            <p class="text-xl lg:text-2xl text-slate-300 mb-10 max-w-3xl mx-auto font-light leading-relaxed">
-                ReziFlow automates the friction out of property management. We connect your front-of-house student experience with your back-of-house financial engines through seamless, real-time data pipelines.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg shadow-blue-600/30 flex items-center justify-center gap-3">
-                    <i class="fa-solid fa-desktop"></i> Deploy ReziFlow
-                </button>
-                <a href="#architecture" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 px-8 py-4 rounded-lg font-semibold text-lg transition-all flex items-center justify-center">
-                    Explore Architecture <i class="fa-solid fa-arrow-right ml-2"></i>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <section id="architecture" class="py-24 bg-white px-4">
-        <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl font-bold text-slate-900 mb-4">One Ecosystem. Zero Friction.</h2>
-                <p class="text-xl text-gray-600 max-w-2xl mx-auto">Traditional software isolates your data. ReziFlow merges physical property operations with automated digital workflows.</p>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-8">
-                <a href="register/" class="feature-card block bg-slate-50 border border-slate-100 p-8 rounded-2xl shadow-sm relative group cursor-pointer transition-all hover:border-blue-400">
-                    <div class="absolute top-6 right-6 text-slate-300 group-hover:text-blue-500 transition-all duration-300 transform group-hover:translate-x-1 group-hover:-translate-y-1">
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                    </div>
-                    <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-2xl mb-6 shadow-inner group-hover:scale-110 transition-transform duration-300">
-                        <i class="fa-solid fa-id-card"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold text-slate-900 mb-4 group-hover:text-blue-600 transition-colors duration-300">Digital Onboarding</h3>
-                    <ul class="space-y-3 text-gray-600">
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> <span><strong>Frictionless Apps:</strong> Paperless vetting, document verification, and digital leases.</span></li>
-                        <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> <span><strong>Instant Allocation:</strong> Smart algorithms match room vacancies in real-time.</span></li>
-                    </ul>
-                </a>
-
-                <div class="relative rounded-2xl overflow-hidden group border border-slate-100 shadow-sm cursor-not-allowed">
-                    <div class="bg-slate-50 p-8 h-full filter blur-[3px] opacity-60 select-none transition-all duration-300">
-                        <div class="w-14 h-14 bg-cyan-100 text-cyan-600 rounded-xl flex items-center justify-center text-2xl mb-6 shadow-inner">
-                            <i class="fa-solid fa-microchip"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-4">Smart Integrations</h3>
-                        <ul class="space-y-3 text-gray-600">
-                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> <span><strong>Live Infrastructure:</strong> Direct APIs for pre-paid meters, laundry, and Wi-Fi.</span></li>
-                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> <span><strong>Biometric Access:</strong> Automated turnstile permissions upon financial clearance.</span></li>
-                        </ul>
-                    </div>
-                    
-                    <div class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-100/10 backdrop-blur-[1px]">
-                        <div class="w-16 h-16 bg-white/90 backdrop-blur-md border border-white shadow-xl shadow-slate-200/50 rounded-full flex items-center justify-center text-2xl text-slate-400 group-hover:scale-110 group-hover:text-slate-600 transition-all duration-300">
-                            <i class="fa-solid fa-lock"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="relative rounded-2xl overflow-hidden group border border-slate-100 shadow-sm cursor-not-allowed">
-                    <div class="bg-slate-50 p-8 h-full filter blur-[3px] opacity-60 select-none transition-all duration-300">
-                        <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-2xl mb-6 shadow-inner">
-                            <i class="fa-solid fa-screwdriver-wrench"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-4">Automated Routing</h3>
-                        <ul class="space-y-3 text-gray-600">
-                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> <span><strong>Smart Snagging:</strong> Mobile dashboard reporting with instant photo uploads.</span></li>
-                            <li class="flex items-start gap-3"><i class="fa-solid fa-check text-green-500 mt-1"></i> <span><strong>Dynamic Dispatch:</strong> Priority evaluation and contractor routing with zero admin touch.</span></li>
-                        </ul>
-                    </div>
-                    
-                    <div class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-100/10 backdrop-blur-[1px]">
-                        <div class="w-16 h-16 bg-white/90 backdrop-blur-md border border-white shadow-xl shadow-slate-200/50 rounded-full flex items-center justify-center text-2xl text-slate-400 group-hover:scale-110 group-hover:text-slate-600 transition-all duration-300">
-                            <i class="fa-solid fa-lock"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="automation" class="py-24 bg-slate-900 text-white px-4 relative overflow-hidden">
-        <div class="max-w-7xl mx-auto relative z-10">
-            <div class="grid lg:grid-cols-2 gap-16 items-center">
-                <div>
-                    <div class="text-cyan-400 font-semibold tracking-wider uppercase text-sm mb-3">The Engineering Edge</div>
-                    <h2 class="text-4xl font-bold mb-6 leading-tight">Bridging the Legacy Gap</h2>
-                    <p class="text-slate-300 text-lg mb-8 leading-relaxed">
-                        The biggest drain on PBSA margins is manual data entry. We don't just build a pretty app; we deploy robust n8n-powered workflows and custom VBA bridges that connect modern student interfaces directly to your rigid, back-end financial ERPs.
-                    </p>
-                    <div class="space-y-6">
-                        <div class="flex gap-4">
-                            <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center flex-shrink-0 text-blue-400 border border-slate-700">
-                                <i class="fa-solid fa-network-wired"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-xl font-semibold mb-1">Event-Driven Workflows</h4>
-                                <p class="text-slate-400">Checkout events trigger security, maintenance, and accounting modules simultaneously.</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-4">
-                            <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center flex-shrink-0 text-blue-400 border border-slate-700">
-                                <i class="fa-solid fa-database"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-xl font-semibold mb-1">Eliminate Manual Reconciliation</h4>
-                                <p class="text-slate-400">Track incoming cash flows and instantly update financial ledgers without CSV downloads.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="glass-card p-8 rounded-2xl relative">
-                    <div class="space-y-6">
-                        <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center gap-4">
-                            <div class="bg-blue-500 w-10 h-10 rounded-lg flex items-center justify-center"><i class="fa-solid fa-mobile-screen text-white"></i></div>
-                            <div>
-                                <div class="font-semibold text-slate-100">Student App Action</div>
-                                <div class="text-sm text-slate-400">Rent payment or maintenance log</div>
-                            </div>
-                        </div>
-                        
-                        <div class="workflow-line my-2"></div>
-
-                        <div class="bg-slate-800/80 border border-cyan-500/30 p-4 rounded-xl flex items-center gap-4 shadow-[0_0_15px_rgba(6,182,212,0.15)] relative overflow-hidden">
-                            <div class="absolute top-0 right-0 w-16 h-16 bg-cyan-500/10 rounded-bl-full"></div>
-                            <div class="bg-cyan-500 w-10 h-10 rounded-lg flex items-center justify-center"><i class="fa-solid fa-gears text-white"></i></div>
-                            <div>
-                                <div class="font-semibold text-cyan-400">ReziFlow Automation Engine</div>
-                                <div class="text-sm text-slate-400">n8n / API Real-time Pipeline</div>
-                            </div>
-                        </div>
-
-                        <div class="workflow-line my-2"></div>
-
-                        <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-xl flex items-center gap-4">
-                            <div class="bg-indigo-500 w-10 h-10 rounded-lg flex items-center justify-center"><i class="fa-solid fa-server text-white"></i></div>
-                            <div>
-                                <div class="font-semibold text-slate-100">Legacy Enterprise ERP</div>
-                                <div class="text-sm text-slate-400">Automated VBA / Ledger Sync</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="roi" class="py-24 bg-slate-50 px-4">
-        <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl font-bold text-slate-900 mb-4">Data-Driven Margins</h2>
-                <p class="text-xl text-gray-600 max-w-2xl mx-auto">We price our solutions strictly based on the measurable ROI we deliver to your property portfolio. See the impact.</p>
-            </div>
-
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
-                    <div class="text-4xl font-black text-blue-600 mb-2">90%</div>
-                    <div class="text-sm font-semibold text-slate-800 mb-1">Faster Turnaround</div>
-                    <div class="text-xs text-gray-500">Lease execution reduced from days to minutes.</div>
-                </div>
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
-                    <div class="text-4xl font-black text-cyan-600 mb-2">Live</div>
-                    <div class="text-sm font-semibold text-slate-800 mb-1">Utility Tracking</div>
-                    <div class="text-xs text-gray-500">Real-time alerts prevent catastrophic wastage.</div>
-                </div>
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
-                    <div class="text-4xl font-black text-indigo-600 mb-2">Zero</div>
-                    <div class="text-sm font-semibold text-slate-800 mb-1">Manual Dispatch</div>
-                    <div class="text-xs text-gray-500">Automated routing limits asset degradation.</div>
-                </div>
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
-                    <div class="text-4xl font-black text-emerald-500 mb-2">+40%</div>
-                    <div class="text-sm font-semibold text-slate-800 mb-1">Tenant Retention</div>
-                    <div class="text-xs text-gray-500">Behavioral loops lower acquisition costs.</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <footer id="contact" class="bg-slate-950 text-white pt-20 pb-10 px-4">
-        <div class="max-w-4xl mx-auto text-center mb-16">
-            <h2 class="text-3xl md:text-5xl font-bold mb-6">Ready to turn your property into a self-running asset?</h2>
-            <p class="text-slate-400 text-lg mb-8">Stop fighting fragmented software and manual data entry. Build an automated operational pipeline that protects your margins and elevates your community.</p>
-            <button onclick="openModal()" class="inline-block bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg shadow-blue-600/20">
-                Deploy ReziFlow <i class="fa-solid fa-arrow-right ml-2"></i>
-            </button>
-        </div>
-        
-        <div class="max-w-7xl mx-auto border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-layer-group text-blue-500 text-xl"></i>
-                <span class="font-bold text-xl tracking-tight text-white">Rezi<span class="text-blue-500">Flow</span></span>
-            </div>
-            <div class="text-slate-500 text-sm">
-                &copy; 2026 ReziFlow. A product engineered by Automania. All rights reserved.
-            </div>
-        </div>
-    </footer>
-
-
-    <!-- ========================================== -->
-    <!-- REZIFLOW DEPLOYMENT MODAL (UPDATED UI)     -->
-    <!-- ========================================== -->
-    <div id="demoModal" class="fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
-        
-        <div class="modal-content w-full max-w-5xl rounded-[40px] shadow-2xl relative overflow-hidden bg-[#f4f7fb] flex flex-col max-h-[95vh]">
-            
-            <!-- Background Orbs for Glassmorphism Feel -->
-            <div class="absolute -top-32 -left-32 w-96 h-96 bg-blue-400 rounded-full mix-blend-multiply filter blur-[120px] opacity-40 pointer-events-none"></div>
-            <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-[120px] opacity-40 pointer-events-none"></div>
-
-            <button onclick="closeModal()" class="absolute top-6 right-6 w-10 h-10 bg-white/80 hover:bg-white border border-white/50 rounded-full flex items-center justify-center text-slate-500 transition-colors z-30 shadow-sm backdrop-blur-md">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-
-            <!-- Header & Soft Workflow Guide -->
-            <div class="pt-10 px-8 md:px-12 text-center relative z-20 flex-shrink-0">
-                <h2 class="text-3xl font-black text-slate-800 mb-2 tracking-tight">Experience ReziFlow</h2>
-                <p class="text-slate-500 max-w-xl mx-auto text-sm mb-8 font-medium">Follow the sequence below to experience the ecosystem from end-to-end, or jump directly into any operational portal.</p>
-                
-                <div class="flex flex-wrap items-center justify-center gap-2 md:gap-4 mb-6">
-                    <div class="flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-md rounded-2xl border border-white shadow-sm">
-                        <div class="w-6 h-6 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center text-[10px] font-bold">1</div>
-                        <span class="text-xs font-bold text-slate-700 uppercase tracking-widest">Register Student</span>
-                    </div>
-                    <i class="fa-solid fa-arrow-right text-slate-300"></i>
-                    <div class="flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-md rounded-2xl border border-white shadow-sm">
-                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-[10px] font-bold">2</div>
-                        <span class="text-xs font-bold text-slate-700 uppercase tracking-widest">Approve on Admin</span>
-                    </div>
-                    <i class="fa-solid fa-arrow-right text-slate-300"></i>
-                    <div class="flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-md rounded-2xl border border-white shadow-sm">
-                        <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center text-[10px] font-bold">3</div>
-                        <span class="text-xs font-bold text-slate-700 uppercase tracking-widest">Test Live Ops</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Scrollable Portals Area -->
-            <div class="px-8 pb-10 md:px-12 overflow-y-auto custom-scroll relative z-20">
-                
-                <!-- 1. Master Command Center (The Hub) -->
-                <a href="admin/" class="block relative w-full bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[32px] p-8 md:p-10 mb-6 group transition-all hover:-translate-y-1 hover:shadow-[0_20px_40px_rgb(59,130,246,0.15)] hover:border-blue-100 overflow-hidden">
-                    <div class="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-blue-50/50 to-transparent pointer-events-none"></div>
-                    <div class="flex flex-col md:flex-row items-center gap-8 relative z-10">
-                        <div class="flex-1 text-center md:text-left">
-                            <div class="w-14 h-14 mx-auto md:mx-0 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-2xl flex items-center justify-center text-white text-2xl mb-5 shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform duration-300"><i class="fa-solid fa-layer-group"></i></div>
-                            <h3 class="text-2xl font-black text-slate-800 mb-2 tracking-tight">Admin Command Center</h3>
-                            <p class="text-slate-500 text-sm mb-6 leading-relaxed max-w-md mx-auto md:mx-0">The Master OS. Approve student vetting, allocate rooms, and oversee the entire facility ecosystem from one centralized hub.</p>
-                            <span class="inline-flex items-center font-bold text-sm text-blue-600 bg-blue-50 px-5 py-2.5 rounded-xl group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                                Access Admin Portal <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
-                            </span>
-                        </div>
-                        
-                        <!-- Soft UI Peek -->
-                        <div class="hidden md:flex w-1/2 justify-end">
-                            <div class="w-64 bg-white/80 rounded-2xl border border-slate-100 shadow-sm p-4 flex flex-col gap-3 transform group-hover:scale-105 transition-transform duration-500">
-                                <div class="flex justify-between items-center mb-2">
-                                    <div class="h-2 w-24 bg-slate-200 rounded-full"></div>
-                                    <div class="h-2 w-8 bg-blue-100 rounded-full"></div>
-                                </div>
-                                <div class="bg-blue-50/50 rounded-xl p-3 border border-blue-50/50 flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center text-xs"><i class="fa-solid fa-user-check"></i></div>
-                                    <div class="flex-1"><div class="h-1.5 w-full bg-blue-200 rounded-full mb-1"></div><div class="h-1 w-1/2 bg-blue-100 rounded-full"></div></div>
-                                </div>
-                                <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs text-slate-400"><i class="fa-solid fa-door-open"></i></div>
-                                    <div class="flex-1"><div class="h-1.5 w-full bg-slate-300 rounded-full mb-1"></div><div class="h-1 w-1/2 bg-slate-200 rounded-full"></div></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- 2. The Spokes: Operations Grid -->
-                <div class="grid md:grid-cols-3 gap-6">
-                    
-                    <!-- Student App -->
-                    <a href="student/" class="block bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[32px] p-6 group transition-all hover:-translate-y-1 hover:shadow-[0_20px_40px_rgb(6,182,212,0.15)] hover:border-cyan-100 text-center flex flex-col">
-                        <div class="w-16 h-16 mx-auto bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center text-white text-2xl mb-5 shadow-lg shadow-cyan-500/30 group-hover:scale-110 transition-transform duration-300"><i class="fa-solid fa-mobile-screen"></i></div>
-                        <h4 class="text-lg font-black text-slate-800 mb-2">Student App</h4>
-                        <p class="text-xs text-slate-500 mb-6 flex-1 leading-relaxed px-2">Register, complete room inspections, track utilities, and generate visitor PINs.</p>
-                        <div class="mt-auto">
-                            <span class="text-[10px] font-bold text-cyan-600 bg-cyan-50 px-4 py-2 rounded-lg uppercase tracking-widest group-hover:bg-cyan-500 group-hover:text-white transition-colors block">Enter App <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                        </div>
-                    </a>
-
-                    <!-- ReziOps -->
-                    <a href="maintenance/" class="block bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[32px] p-6 group transition-all hover:-translate-y-1 hover:shadow-[0_20px_40px_rgb(79,70,229,0.15)] hover:border-indigo-100 text-center flex flex-col">
-                        <div class="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full flex items-center justify-center text-white text-2xl mb-5 shadow-lg shadow-indigo-500/30 group-hover:scale-110 transition-transform duration-300"><i class="fa-solid fa-screwdriver-wrench"></i></div>
-                        <h4 class="text-lg font-black text-slate-800 mb-2">ReziOps</h4>
-                        <p class="text-xs text-slate-500 mb-6 flex-1 leading-relaxed px-2">Facility maintenance terminal. Manage the live snag board and parts inventory.</p>
-                        <div class="mt-auto">
-                            <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-4 py-2 rounded-lg uppercase tracking-widest group-hover:bg-indigo-500 group-hover:text-white transition-colors block">Enter Ops <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                        </div>
-                    </a>
-
-                    <!-- ReziGuard -->
-                    <a href="security/" class="block bg-white/70 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[32px] p-6 group transition-all hover:-translate-y-1 hover:shadow-[0_20px_40px_rgb(225,29,72,0.15)] hover:border-rose-100 text-center flex flex-col">
-                        <div class="w-16 h-16 mx-auto bg-gradient-to-br from-rose-500 to-orange-400 rounded-full flex items-center justify-center text-white text-2xl mb-5 shadow-lg shadow-rose-500/30 group-hover:scale-110 transition-transform duration-300"><i class="fa-solid fa-shield-halved"></i></div>
-                        <h4 class="text-lg font-black text-slate-800 mb-2">ReziGuard</h4>
-                        <p class="text-xs text-slate-500 mb-6 flex-1 leading-relaxed px-2">Tactical security desk. Overwatch for SOS dispatch alerts and visitor PIN validation.</p>
-                        <div class="mt-auto">
-                            <span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-4 py-2 rounded-lg uppercase tracking-widest group-hover:bg-rose-500 group-hover:text-white transition-colors block">Enter Guard <i class="fa-solid fa-arrow-right ml-1"></i></span>
-                        </div>
-                    </a>
-
-                </div>
-            </div>
-            
-            <!-- Automania Footer -->
-            <div class="py-4 text-center flex items-center justify-center gap-2 flex-shrink-0 relative z-20 border-t border-slate-200/50 bg-white/50 backdrop-blur-md">
-                <i class="fa-solid fa-bolt text-blue-500 text-[10px]"></i>
-                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Engineered by Automania</p>
-            </div>
-        </div>
+<!doctype html>
+<html lang="en-ZA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Student Accommodation Management Software South Africa | RezFlow</title>
+<meta name="description" content="Connect room allocations, maintenance and resident services in one residence environment. Explore RezFlow software for South African student accommodation providers."><meta name="theme-color" content="#102b25">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://rezflow.co.za/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RezFlow"><meta property="og:locale" content="en_ZA">
+<meta property="og:title" content="Student Accommodation Management Software South Africa | RezFlow"><meta property="og:description" content="Connect room allocations, maintenance and resident services in one residence environment. Explore RezFlow software for South African student accommodation providers."><meta property="og:url" content="https://rezflow.co.za/">
+<meta property="og:image" content="https://rezflow.co.za/public-assets/img/residence-social.jpg"><meta property="og:image:alt" content="Students in the courtyard of a brick residence"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/home-assets/rezflow-icon.png"><link rel="preload" href="/public-assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/public-assets/site.css">
+<link rel="stylesheet" href="/public-assets/story.css">
+<script src="/public-assets/site.js" defer></script>
+<script src="/public-assets/story.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://rezflow.co.za/#organisation", "name": "RezFlow", "url": "https://rezflow.co.za/", "logo": "https://rezflow.co.za/home-assets/rezflow.webp", "email": "admin@rezflow.co.za", "areaServed": {"@type": "Country", "name": "South Africa"}}, {"@type": "WebPage", "@id": "https://rezflow.co.za/#page", "url": "https://rezflow.co.za/", "name": "Student Accommodation Management Software South Africa | RezFlow", "description": "Connect room allocations, maintenance and resident services in one residence environment. Explore RezFlow software for South African student accommodation providers.", "inLanguage": "en-ZA", "publisher": {"@id": "https://rezflow.co.za/#organisation"}}, {"@type": "SoftwareApplication", "@id": "https://rezflow.co.za/platform/#software", "name": "RezFlow", "url": "https://rezflow.co.za/platform/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web browser", "description": "Modular student residence operations software for accommodation providers and residents."}]}</script>
+</head><body id="top"><a class="skip" href="#main-content">Skip to content</a>
+<header class="site-head">
+<div class="head-inner"><a class="brand" href="/" aria-label="RezFlow home"><img src="/public-assets/img/rezflow-lockup.webp" alt="RezFlow" width="279" height="64"></a>
+<nav class="main-nav" aria-label="Primary navigation"><a href="/" aria-current="page">Home</a><a href="/platform/">Platform</a><a href="/landlords/">For Landlords</a><a href="/students/">For Students</a><a href="/how-we-work/">How We Work</a><a href="/about/">About</a></nav><div class="head-actions">
+<a class="access-link" href="/residences/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 21h16M7 21V5l10-2v18M13.5 12h1"/></svg>Residence access</a>
+<a class="button" href="/contact/">Book a demo</a><button class="menu-toggle" type="button" aria-controls="mobile-nav" aria-expanded="false" hidden>Menu</button></div></div>
+<nav class="menu-mobile" id="mobile-nav" aria-label="Mobile navigation" hidden><a style="--n:0" href="/" aria-current="page">Home</a><a style="--n:1" href="/platform/">Platform</a><a style="--n:2" href="/landlords/">For Landlords</a><a style="--n:3" href="/students/">For Students</a><a style="--n:4" href="/how-we-work/">How We Work</a><a style="--n:5" href="/about/">About</a><a style="--n:6" href="/residences/">Residence access</a></nav><noscript><nav class="no-js-menu" aria-label="Compact navigation"><a href="/" aria-current="page">Home</a><a href="/platform/">Platform</a><a href="/landlords/">For Landlords</a><a href="/students/">For Students</a><a href="/how-we-work/">How We Work</a><a href="/about/">About</a><a href="/residences/">Residence access</a></nav></noscript></header><main id="main-content" tabindex="-1"><section class="rf-hero" aria-labelledby="vision">
+  <picture class="hero-photo">
+    <source type="image/avif" srcset="/public-assets/img/courtyard-800.avif 800w, /public-assets/img/courtyard-1280.avif 1280w, /public-assets/img/courtyard-1536.avif 1536w" sizes="100vw">
+    <img src="/public-assets/img/courtyard-1280.webp" srcset="/public-assets/img/courtyard-800.webp 800w, /public-assets/img/courtyard-1280.webp 1280w, /public-assets/img/courtyard-1920.webp 1920w" sizes="100vw" alt="Students crossing a sunlit courtyard between brick residences." width="1536" height="1024" fetchpriority="high">
+  </picture>
+  <div class="hero-wash"></div>
+  <div class="wrap hero-layout">
+    <div class="hero-copy">
+      <p class="eyebrow hero-label"><span class="signal-stripes" aria-hidden="true"><i></i><i></i><i></i></span> Student accommodation software</p>
+      <h1 id="vision"><span>Residence life,</span><em>in sync.</em></h1>
+      <p class="hero-lead">From the room a student calls home to the teams that keep it running. Bring the whole residence together with RezFlow.</p>
+      <div class="hero-actions"><a class="button lime" href="/contact/">Book a demo</a><a class="button glass" href="/platform/">Explore the platform</a></div>
     </div>
+    <a class="hero-caption" href="#platform-preview"><span class="mini-display"><img src="/public-assets/previews/occupancy.webp" alt="" width="110" height="68"></span><span><small>Inside the platform</small><strong>Room &amp; bed inventory</strong></span></a>
+    <a class="scroll-cue" href="#chapters"><i aria-hidden="true"></i>Scroll to explore</a>
+  </div>
+</section>
+<nav id="chapters" class="chapters" aria-label="Homepage chapters"><div class="wrap"><span class="eyebrow">On this page</span><a href="#connection"><b>01</b> The connection</a><a href="#in-motion"><b>02</b> In motion</a><a href="#perspectives"><b>03</b> Your perspective</a></div></nav>
+<section class="rf-connection" id="connection" aria-labelledby="connection-heading">
+  <div class="wrap rf-connection-grid">
+    <div class="rf-connection-copy">
+      <p class="eyebrow">01 / The connection</p>
+      <h2 id="connection-heading">A dripping tap.<br>Three different stories.</h2>
+      <p>The resident told reception. Reception sent a message. Maintenance went looking for a room number. By lunchtime, everyone had part of the story.</p>
+      <p><strong>RezFlow keeps the room, the request and the update together.</strong> Each person can pick up where the last one left off.</p>
+    </div>
+    <figure class="rf-route">
+      <figcaption>One request across the residence</figcaption>
+      <ol class="rf-route-lines">
+        <li><span class="rf-node" aria-hidden="true"></span><span><b>Resident</b><small>Logs the fault and room</small></span></li>
+        <li><span class="rf-node" aria-hidden="true"></span><span><b>Maintenance</b><small>Reviews the ticket and records the repair</small></span></li>
+        <li><span class="rf-node" aria-hidden="true"></span><span><b>Management</b><small>Checks the outcome in the repair history</small></span></li>
+      </ol>
+    </figure>
+  </div>
+</section>
+<section class="rf-motion" id="in-motion" aria-labelledby="motion-heading">
+  <div class="wrap">
+    <div class="rf-motion-heading">
+      <div>
+        <p class="eyebrow">02 / In motion</p>
+        <h2 id="motion-heading">Follow the repair.</h2>
+      </div>
+      <p>A maintenance request from room C12 shows how one record travels from a resident’s first report to a repair the residence can trace.</p>
+    </div>
+    <div class="rf-sequence" data-rf-sequence>
+      <div class="rf-sequence-copy">
+        <ol class="rf-steps">
+          <li data-rf-step><span class="rf-step-marker" aria-hidden="true">01</span><div><h3>Report the fault</h3><p>A resident reports a dripping basin tap in room C12.</p></div></li>
+          <li data-rf-step><span class="rf-step-marker" aria-hidden="true">02</span><div><h3>Pick up the request</h3><p>Maintenance sees the room and plumbing issue together in the queue.</p></div></li>
+          <li data-rf-step><span class="rf-step-marker" aria-hidden="true">03</span><div><h3>Record the repair</h3><p>The team replaces the washer and adds a resolution note to the ticket.</p></div></li>
+          <li data-rf-step><span class="rf-step-marker" aria-hidden="true">04</span><div><h3>Close the loop</h3><p>Management can look up the resolved ticket when reviewing the room’s maintenance history.</p></div></li>
+        </ol>
+        <button class="rf-play" type="button" data-rf-play hidden><span aria-hidden="true" class="rf-play-icon"></span><span data-rf-play-label>Play sequence</span></button>
+      </div>
+      <figure class="rf-stage" aria-hidden="true">
+        <div class="rf-stage-meta"><span>Maintenance / Plumbing</span><span>Fictional example</span></div>
+        <div class="rf-ticket-bed">
+          <div class="rf-ticket">
+            <div class="rf-ticket-top"><span>Residence maintenance</span><span class="rf-ticket-stamp" data-rf-short>01 / 04</span></div>
+            <div class="rf-ticket-main"><small>Room reference</small><b>C12</b><span>Basin tap dripping</span></div>
+            <div class="rf-ticket-status"><i></i><span data-rf-status>Fault reported</span></div>
+            <div class="rf-ticket-bottom"><span data-rf-note>Captured in the resident portal</span><i></i></div>
+          </div>
+        </div>
+        <div class="rf-stage-track"><i></i><i></i><i></i><i></i></div>
+      </figure>
+    </div>
+  </div>
+</section>
 
-    <script>
-        const modal = document.getElementById('demoModal');
-        
-        function openModal() {
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden'; 
-        }
-
-        function closeModal() {
-            modal.classList.remove('active');
-            document.body.style.overflow = 'auto';
-        }
-
-        modal.addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeModal();
-            }
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && modal.classList.contains('active')) {
-                closeModal();
-            }
-        });
-    </script>
-</body>
-</html>
+<section id="perspectives" class="wrap home-section">
+  <p class="eyebrow"><span class="chapter-no">03</span> Your perspective</p>
+  <div class="section-head"><h2>One residence.<br><em>Two perspectives.</em></h2><p>A room is a home to the person living in it and a responsibility for the people looking after it. Start with your side of the door.</p></div>
+  <div class="audiences">
+    <a class="audience" href="/landlords/"><img src="/public-assets/img/courtyard-800.webp" width="800" height="533" loading="lazy" alt="Brick residence buildings around a shared courtyard"><div><span>For accommodation providers</span><h3>Run your residence.</h3><span class="audience-link">Explore for landlords</span></div></a>
+    <a class="audience" href="/students/"><img src="/home-assets/residence-lounge-mobile-960.webp" width="960" height="830" loading="lazy" alt="Students sharing a phone in a residence lounge"><div><span>For students</span><h3>Make yourself at home.</h3><span class="audience-link">Explore student life</span></div></a>
+  </div>
+</section>
+<section class="product-band" id="platform-preview"><div class="wrap product-layout">
+  <div><p class="eyebrow"><span class="chapter-no">04</span> Inside the platform</p><h2>From one bed to<br><em>a whole building.</em></h2><p>Follow a bed from available to reserved to occupied. The team managing allocations and the student checking room details each have a view built for their role.</p><a class="button lime" href="/platform/occupancy/">Explore room management</a><a class="band-link" href="/platform/maintenance/">See how repairs are coordinated</a></div>
+  <figure class="product-figure"><div class="device-stage"><div class="laptop-display"><img src="/public-assets/previews/occupancy.webp" alt="Room availability and allocation in the occupancy interface, using sample records." loading="lazy" width="1200" height="760"></div><div class="laptop-base"></div><div class="phone-display"><img src="/public-assets/previews/student-adowa.webp" alt="Sample Adowa student portal on a phone." loading="lazy" width="390" height="844"></div></div><figcaption>Management &amp; student interfaces <span>/</span> Sample residence data</figcaption></figure>
+</div></section>
+<section class="wrap home-section method-promo"><p class="eyebrow"><span class="chapter-no">05</span> How we work</p><div class="section-head"><h2>Start with<br><em>the residence.</em></h2><div><p>Walk the building with the people who know it. Trace a real request, agree who owns each step, then configure the tools around the way the team works.</p><a href="/how-we-work/" class="text-link">Follow the implementation journey</a></div></div>
+<div class="method-line"><span>Discover</span><span>Map</span><span>Configure</span><span>Deploy &amp; improve</span></div></section>
+<section class="film-strip"><div class="wrap film-wrap"><div><p class="eyebrow">Product walkthroughs</p><h2>See it at work.</h2><a class="text-link" href="/demo/">Visit the demo room</a></div><a class="film" href="/demo/#walkthroughs"><img loading="lazy" src="/home-assets/student-walkthrough.webp" width="880" height="495" alt=""><span class="film-play" aria-hidden="true">▶</span><strong>The student experience</strong></a><a class="film" href="/demo/#walkthroughs"><img loading="lazy" src="/home-assets/management-walkthrough.webp" width="880" height="495" alt=""><span class="film-play" aria-hidden="true">▶</span><strong>The management experience</strong></a></div></section>
+<section class="wrap home-section home-faq"><div><p class="eyebrow">Frequently asked questions</p><h2>A few things<br><em>to know.</em></h2></div><div class="faq-list">
+<details><summary>Who uses RezFlow?</summary><p>Student accommodation providers use RezFlow to manage the work of a residence. Students use their residence’s configured services to check information, submit requests and get updates.</p></details>
+<details><summary>Can I use RezFlow to find a room?</summary><p>Contact a residence directly for availability. If it accepts digital applications, its team will share the appropriate application link with you. Existing residents can start at <a href="/residences/">Residence access</a>.</p></details>
+<details><summary>Can I try the platform first?</summary><p>Visit the <a href="/demo/">demo room</a> for sample interfaces and short product walkthroughs. To discuss your property, <a href="/contact/">book a guided demo</a>.</p></details>
+<details><summary>Does every residence offer the same services?</summary><p>Each operator chooses services around its staff, records and residents. Read the <a href="/landlords/">landlord guide</a> for configuration and implementation, or the <a href="/students/">student guide</a> for day-to-day services.</p></details>
+</div></section>
+</main><section class="closing" aria-labelledby="closing-title"><div class="wrap"><div><p class="eyebrow">Talk to RezFlow</p><h2 id="closing-title">Bring your residence<br><em>together.</em></h2></div><a class="button" href="/contact/">Book a demo</a></div></section><footer class="site-footer"><div class="wrap"><div class="footer-top"><p>Connected software for the people who make student residences work.</p>
+<div class="foot-links"><h2>Discover</h2><a href="/platform/">Platform</a><a href="/landlords/">For landlords</a><a href="/students/">For students</a><a href="/demo/">Demo room</a></div>
+<div class="foot-links"><h2>RezFlow</h2><a href="/how-we-work/">How we work</a><a href="/about/">About</a><a href="/contact/">Contact the team</a><a href="/residences/">Residence access</a></div></div>
+<div class="signature" aria-hidden="true"><span>RezFlow<i>.</i></span></div><div class="foot-bottom"><span>© 2026 RezFlow</span><a href="/privacy/">Privacy</a><a href="#top">Back to top</a></div></div></footer></body></html>
