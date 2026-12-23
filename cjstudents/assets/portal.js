@@ -40,7 +40,7 @@ const needSetup = () => Object.keys(basics).some((k) => !p[k])
 const full = () => [p.First_Name, p.Surname].filter(Boolean).join(' ') || 'New student'
 const avatar = () =>
   state.files.avatar
-    ? `<img src="../files/avatar?v=${encodeURIComponent(state.files.avatar.updated)}" alt="">`
+    ? `<img data-picture="avatar" alt="">`
     : esc((p.First_Name?.[0] || '') + (p.Surname?.[0] || '') || p.Email_Address[0].toUpperCase())
 const link = (what, title, end = 'chevron-right') =>
   `<button class="link" data-do="${what}">${title}${end ? icon(end, 16) : ''}</button>`
@@ -53,7 +53,7 @@ const badge = (label, color = '') => `<span class="badge ${color}">${esc(label)}
 const empty = (i, t, d) => `<div class="empty">${tile(i, 'grey')}<strong>${t}</strong><p>${d}</p></div>`
 const notice = (s, cls = '') => `<div class="notice ${cls}">${icon('info', 18)}<span>${s}</span></div>`
 const fileLink = (slot, title = 'Download') =>
-  `<a href="../files/${slot}" class="link" download>${icon('download', 16)} ${title}</a>`
+  `<button class="link" data-do="download:${slot}">${icon('download', 16)} ${title}</button>`
 function set(data) {
   state = data
   p = state.p
@@ -103,12 +103,13 @@ function draw() {
   const body = { home, snags, security, transport, wifi, visitors, profile, documents, lease }[page]()
   app.innerHTML = `<main class="workspace">
   <header>
-    <h1 tabindex="-1">${title}${state.demo && page === 'home' ? '<span class="demo">Demo</span>' : ''}</h1>
+    <h1 tabindex="-1">${title}${state.test && page === 'home' ? '<span class="demo">Test</span>' : ''}</h1>
     <div class="top-actions">${ib('refresh', 'refresh-cw', 'Refresh portal', 'refresh')}${ib('notifications', 'bell', 'Notifications', unread ? 'has-news' : '')}<button class="avatar" data-do="profile" aria-label="My profile">${avatar()}</button></div>
   </header>
   <div id="offline" hidden>Connection lost. Showing saved information. ${link('refresh', 'Retry', '')}</div>
   <div class="page" id="${page}">${body}</div></main>
   <nav class="dock" aria-label="Student services">${['home', 'snags', 'security', 'transport', 'more'].map(navigation).join('')}</nav>`
+  loadPictures()
   if (page === 'transport') openMap(state.shuttle)
 }
 function resident() {
@@ -133,14 +134,17 @@ function bar(label, act, i, n, total) {
 }
 function setup() {
   const a = progress(p, state.files)
-  const help = p.Admin_Note
-    ? esc(p.Admin_Note)
-    : a.complete
-      ? 'The residence team will review your details.'
-      : 'Complete both steps for residence approval.'
+  const help =
+    p.Vetting_Status === 'Approved' && !state.access
+      ? 'Your application is approved. Ask the office to confirm your room and documents.'
+      : p.Admin_Note
+        ? esc(p.Admin_Note)
+        : a.complete
+          ? 'The residence team will review your details.'
+          : 'Complete both steps for residence approval.'
   return `<section class="panel setup">
   ${heading('Your progress', badge(state.access ? 'Approved' : p.Vetting_Status || 'Incomplete', state.access ? 'green' : 'amber'))}
-  ${bar('Personal information', 'personal', 'user-round', a.info, a.total)}
+  ${bar('Personal information', protectedDetails() ? 'profile' : 'personal', 'user-round', a.info, a.total)}
   ${bar('Documents', 'documents', 'folder-open', a.docs, a.needed)}
   ${!state.access ? `<div class="hint">${icon('info', 16)}${help}</div>` : ''}
  </section>`
@@ -158,10 +162,15 @@ function home() {
    ${shortcut('lease', 'My lease', 'file-text')}
  </section>
  ${setup()}
- <section class="panel home-snags">
+ ${state.access ? `<section class="panel lease-home">${tile('file-text', 'blue')}<div class="grow"><h2>${p.Signed_Lease ? 'Lease signed' : state.lease ? 'Your lease is ready' : 'Room approved'}</h2><p>${p.Signed_Lease ? 'Download your signed copy.' : state.lease ? 'Check your dates and payments.' : 'We’ll show your lease here when it’s ready.'}</p></div>${link('lease', p.Signed_Lease ? 'View' : 'Open')}</section>` : ''}
+ ${
+   state.access
+     ? `<section class="panel home-snags">
    ${heading('My snags', link('snags', 'View all'))}
    ${open.length ? tracker(open[0], true) : `<p>No open repairs. ${link('snags', 'Log a snag', 'plus')}</p>`}
- </section>
+ </section>`
+     : ''
+ }
  <section class="panel updates">${heading('Updates', link('notifications', 'View all'))}${updates(3)}</section>`
 }
 function profile() {
@@ -180,7 +189,7 @@ function profile() {
  ]
    .map(
      ([title, keys], idx) => `<section class="panel">
- ${heading(title, idx ? link('personal', 'Edit', 'pencil') : link('documents', 'Documents'))}<dl>${Object.entries(
+ ${heading(title, idx ? (protectedDetails() ? '' : link('personal', 'Edit', 'pencil')) : link('documents', 'Documents'))}<dl>${Object.entries(
    keys,
  )
    .map(
@@ -190,23 +199,23 @@ function profile() {
    .join('')}</dl></section>`,
    )
    .join('')}
- <section class="panel">${heading('Residence requests')}${(state.access ? requests : [requests[3]]).map((q) => `<button class="row" data-do="request:${q}">${esc(q)}${icon('chevron-right', 16)}</button>`).join('')}${list('request')}</section></div>`
+ <section class="panel">${heading('Residence requests')}${(state.access ? requests.slice(0, 3) : [requests[3]]).map((q) => `<button class="row" data-do="request:${q}">${esc(q)}${icon('chevron-right', 16)}</button>`).join('')}${list('request')}</section></div>`
 }
 function documents() {
   const a = progress(p, state.files)
   return `<section class="panel">${heading('How are you paying?')}
- <div class="fund">${choices.Funding_Type.map((v) => `<button class="btn ${v === p.Funding_Type ? 'primary' : 'secondary'}" aria-pressed="${v === p.Funding_Type}" data-do="funding:${v}">${v === p.Funding_Type ? icon('check', 16) : ''}${v}</button>`).join('')}</div></section>
+ <div class="fund">${choices.Funding_Type.map((v) => `<button ${protectedDetails() ? 'disabled' : ''} class="btn ${v === p.Funding_Type ? 'primary' : 'secondary'}" aria-pressed="${v === p.Funding_Type}" data-do="funding:${v}">${v === p.Funding_Type ? icon('check', 16) : ''}${v}</button>`).join('')}</div></section>
  <section class="panel">${heading('Required documents', p.Funding_Type ? badge(a.docs + ' of ' + a.needed, 'blue') : '')}
  ${
    !p.Funding_Type
      ? empty('folder-open', 'Choose a funding option', 'The files you need will appear here.')
-     : `<p>Upload a PDF, JPG or PNG up to 5 MB per file.</p>
+     : `<p>${protectedDetails() ? 'Your documents have been reviewed. Contact the office for changes.' : 'Choose a PDF or photo up to 5 MB. We’ll save each photo as an A4 PDF.'}</p>
  ${Object.entries(requirements(p.Funding_Type))
    .map(([slot, label]) => {
      const f = state.files[slot]
      return `<div class="row doc">${tile(f ? 'file-check-2' : 'file-up', f ? 'green' : 'blue')}<div class="grow"><strong>${label}</strong>
  <small>${f ? esc(f.name) + ' · ' + Math.ceil(f.bytes / 1024) + ' KB' : 'Waiting for upload'}</small>${f ? fileLink(slot) : ''}</div>
- ${button('upload:' + slot, f ? 'Replace' : 'Upload', 'upload', 'secondary')}</div>`
+ ${protectedDetails() ? '' : button('upload:' + slot, f ? 'Replace' : 'Upload', 'upload', 'secondary')}</div>`
    })
    .join('')}`
  }</section>
@@ -218,7 +227,7 @@ function tracker(e, compact = false) {
   return `<button class="tracker ${compact ? 'compact' : 'panel'}" data-do="ticket:${e.id}">
  <span class="row">${tile(services[e.category], 'blue')}<span class="grow"><strong>${esc(e.category)}</strong><small>${esc(e.meta.location)} · ${fmt(e.created)}</small></span>${badge(e.status, n === 3 ? 'green' : n ? 'blue' : 'amber')}</span>
  <span class="summary">${esc(e.body)}</span>
- <span class="steps" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${n}" aria-valuetext="${e.status}" aria-label="Repair status">
+ <span class="steps" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${n}" aria-valuetext="${esc(e.status)}" aria-label="Repair status">
  <span class="track"><i style="width:${(n / 3) * 100}%"></i></span>
  ${stages.map((s, j) => `<span class="step ${j < n || n === 3 ? 'done' : j === n ? 'current' : ''}"><i>${j < n || n === 3 ? icon('check', 12) : ''}</i><small>${s}</small></span>`).join('')}</span>
  ${!compact ? `<span class="between ticket-end">${e.id} <span>View details ${icon('chevron-right', 15)}</span></span>` : ''}</button>`
@@ -310,21 +319,107 @@ function visitors() {
  ${notice('Test passes are not connected to the gate. Check with reception before your guest arrives.', 'warning')}
  ${list('visitor') || empty('users-round', 'No visits yet', 'Your guest list will appear here.')}</div>`
 }
+const protectedDetails = () => p.Vetting_Status === 'Approved' || !!p.Signed_Lease
+const mediaCache = new Map()
+function privateBlob(slot) {
+  const version = state.files[slot]?.updated
+  if (!version) throw Error('This file is unavailable. Refresh your portal.')
+  const old = mediaCache.get(slot)
+  if (old?.version === version) return old.promise
+  if (old) old.promise.then((f) => URL.revokeObjectURL(f.url)).catch(() => {})
+  const promise = request('download', { slot })
+    .then((file) => {
+      const bytes = Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0))
+      const url = URL.createObjectURL(new Blob([bytes], { type: file.mime }))
+      return { url, name: file.name }
+    })
+    .catch((e) => {
+      mediaCache.delete(slot)
+      throw e
+    })
+  if (['avatar', 'signature'].includes(slot)) mediaCache.set(slot, { version, promise })
+  return promise
+}
+function loadPictures() {
+  for (const el of app.querySelectorAll('[data-picture]')) {
+    privateBlob(el.dataset.picture)
+      .then((f) => (el.src = f.url))
+      .catch(() => {
+        el.alt = 'Photo unavailable'
+      })
+  }
+}
+async function toUpload(file, documentSlot) {
+  if (file.size > 5242880) throw Error('Choose a file up to 5 MB.')
+  if (documentSlot && file.type === 'application/pdf') {
+    try {
+      const pdf = await PDFLib.PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false })
+      if (!pdf.getPageCount() || pdf.isEncrypted) throw Error()
+    } catch {
+      throw Error('Choose a readable PDF without a password.')
+    }
+    return readFile(file)
+  }
+  if (!['image/png', 'image/jpeg'].includes(file.type)) throw Error('Choose a JPG, PNG or PDF.')
+  const image = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  const size = Math.min(1, (documentSlot ? 2400 : 1500) / Math.max(image.width, image.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(image.width * size))
+  canvas.height = Math.max(1, Math.round(image.height * size))
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = 'white'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+  image.close()
+  const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88))
+  if (!jpeg) throw Error('Couldn’t open this photo. Select a different image.')
+  if (!documentSlot) return readFile(new File([jpeg], 'Photo.jpg', { type: 'image/jpeg' }))
+  const pdf = await PDFLib.PDFDocument.create()
+  const photo = await pdf.embedJpg(await jpeg.arrayBuffer())
+  const page = pdf.addPage(PDFLib.PageSizes.A4),
+    { width, height } = page.getSize()
+  const fit = photo.scaleToFit(width - 50, height - 50)
+  page.drawImage(photo, { x: (width - fit.width) / 2, y: (height - fit.height) / 2, ...fit })
+  return readFile(new File([await pdf.save()], 'Document.pdf', { type: 'application/pdf' }))
+}
+let reviewed = '',
+  reviewProof = ''
+async function reviewLease(b) {
+  const release = busy(b, 'Opening lease…')
+  try {
+    const r = await request('preview', {})
+    if (!r.version || !state.access || state.lease !== r.version)
+      throw Error('Refresh your portal to see the latest agreement.')
+    reviewed = r.version
+    reviewProof = r.review
+    show(
+      'Review your lease',
+      `<iframe class="preview-lease" title="Your residence lease" sandbox="" referrerpolicy="no-referrer"></iframe>
+      <div class="submit">${button('lease-sign', 'Continue to signature', 'signature')}</div>`,
+      'review',
+      true,
+    )
+    sheet.querySelector('iframe').srcdoc = r.html
+  } finally {
+    release()
+  }
+}
 function lease() {
   const signed = p.Signed_Lease
-  return `<section class="panel stack">${heading('Residence agreement', badge(signed ? 'Signed' : state.access && state.lease ? 'Ready for review' : 'Pending', signed ? 'green' : 'amber'))}
- ${
-   signed
-     ? `<p>Accepted by ${esc(full())} on ${fmt(signed)}.</p><img class="signature" src="../files/signature" alt="Your signature">${fileLink('lease', 'Download agreement')}${fileLink('signature', 'Download signature')}`
-     : !state.access
-       ? notice('You can sign after your application is approved and your room is assigned.')
-       : !state.lease
-         ? notice('The office has not added your lease yet. Please ask for a copy.')
-         : `<p>Download and read your lease before you sign. A copy and your signature will be saved in Documents.</p>${fileLink('terms', 'Download lease')}<div>${button('lease-sign', 'Sign lease', 'signature')}</div>`
- }
- <a class="link" href="mailto:hello@cjstudents.co.za?subject=Lease%20copy">Contact CJ Students ${icon('mail', 16)}</a></section>`
+  return `<section class="panel stack">${heading('Residence lease', badge(signed ? 'Signed' : state.lease ? 'Ready for review' : 'Pending', signed ? 'green' : 'blue'))}
+    ${
+      signed
+        ? `<p>Signed by ${esc(full())} on ${fmt(signed)}.</p><img class="signature" data-picture="signature" alt="Your signature">${fileLink('lease', 'Download signed PDF')}${fileLink('signature', 'Download signature')}`
+        : !state.access
+          ? notice(
+              'Finish both steps on Home. You can review and sign after the office approves your application and allocates a room.',
+            )
+          : !state.lease
+            ? notice('Your room is approved. The office is preparing your dates and charges.')
+            : `<p>Check your details, room, dates and amounts. After you sign, your PDF will be available in Documents.</p>${notice('This is a test agreement. It does not create a tenancy.', 'warning')}<div>${button('lease-review', 'Read my lease', 'file-text')}</div>`
+    }
+    <a class="link" href="mailto:hello@cjstudents.co.za?subject=Lease%20copy">Contact CJ Students ${icon('mail', 16)}</a></section>`
 }
-
 // iOS can resize the visual viewport without resizing the layout viewport.
 function fitSheet() {
   const viewport = window.visualViewport
@@ -451,8 +546,8 @@ function signature() {
     'lease',
     '',
     'Sign your lease',
-    `<p>Draw your signature below.</p><canvas width="900" height="300" aria-label="Draw signature"></canvas>
- <button type="button" class="link" data-do="clear">Clear signature</button><label class="check"><input type="checkbox" name="accept" required>I have read and agree to the residence lease.</label>`,
+    `<p>Draw a test signature below. This will be printed on the PDF.</p><canvas width="900" height="300" aria-label="Draw signature"></canvas>
+ <button type="button" class="link" data-do="clear">Clear signature</button><label class="check"><input type="checkbox" name="accept" required>I have read this agreement and agree to sign this test copy electronically.</label>`,
     'Confirm signature',
   )
   const c = $('canvas'),
@@ -485,7 +580,7 @@ function ticket(id) {
    .reverse()
    .map(
      (h) =>
-       `<div class="row">${tile('check', 'teal', 17)}<div class="grow"><strong>${h.status}</strong><small>${fmt(h.time)}</small>${h.note ? `<p>${esc(h.note)}</p>` : ''}</div></div>`,
+       `<div class="row">${tile('check', 'teal', 17)}<div class="grow"><strong>${esc(h.status)}</strong><small>${fmt(h.time)}</small>${h.note ? `<p>${esc(h.note)}</p>` : ''}</div></div>`,
    )
    .join('')}
  ${button('chat:Maintenance', 'Message maintenance', 'message-circle')}`,
@@ -646,7 +741,27 @@ async function click(b) {
         'Request PIN',
       )
       break
+    case 'download': {
+      const release = busy(b, 'Preparing…')
+      try {
+        const file = await privateBlob(value)
+        const el = document.createElement('a')
+        el.href = file.url
+        el.download = file.name
+        document.body.appendChild(el)
+        el.click()
+        el.remove()
+        if (!mediaCache.has(value)) setTimeout(() => URL.revokeObjectURL(file.url), 60000)
+      } finally {
+        release()
+      }
+      break
+    }
+    case 'lease-review':
+      await reviewLease(b)
+      break
     case 'lease-sign':
+      if (!reviewed || reviewed !== state.lease || modal !== 'review') throw Error('Review your lease again.')
       signature()
       break
     case 'clear': {
@@ -715,13 +830,20 @@ document.addEventListener('submit', async (e) => {
   try {
     const d = Object.fromEntries(new FormData(f))
     if (d.item) {
-      if (d.item.size) d.item = await readFile(d.item)
-      else delete d.item
+      if (d.item.size) {
+        const release = busy(e.submitter, 'Preparing file…')
+        try {
+          d.item = await toUpload(d.item, k === 'document')
+        } finally {
+          release()
+        }
+      } else delete d.item
     }
     if (k === 'lease') {
       if (!$('canvas').dataset.drawn) throw Error('Draw your signature to continue.')
       d.item = { data: $('canvas').toDataURL().split(',')[1], name: 'Signature.png' }
-      d.version = state.lease
+      d.version = reviewed
+      d.review = reviewProof
       d.confirm = !!d.accept
     }
     if (k === 'document') {
@@ -791,9 +913,14 @@ async function refresh(manual = false, first = false) {
     const next = await request('state', null, first)
     if (updating || version !== revision) return
     const changed = !first && JSON.stringify(next) !== JSON.stringify(state)
-    const important =
-      !first && (next.access !== state.access || JSON.stringify(next.p) !== JSON.stringify(p))
+    const important = !first && (next.access !== state.access || JSON.stringify(next.p) !== JSON.stringify(p))
+    const revoked = !first && state.access && !next.access
     set(next)
+    if (revoked || (['lease', 'review'].includes(modal) && reviewed !== state.lease)) {
+      reviewed = ''
+      close()
+      if (!revoked) toast('Your lease has changed. Please review it again.', true)
+    }
     if (first) {
       const hash = location.hash.slice(1)
       if (Object.hasOwn(nav, hash) && (!locked.includes(hash) || state.access)) page = hash
@@ -859,4 +986,4 @@ document.addEventListener('visibilitychange', () => {
 await refresh(false, true)
 setInterval(() => {
   if (state && !document.hidden) refresh()
-}, 10000)
+}, 45000)

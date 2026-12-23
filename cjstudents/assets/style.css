@@ -1965,3 +1965,13 @@ canvas {
     gap: 12px;
   }
 }
+
+.lease-home { display:flex; gap:12px; align-items:center; background:linear-gradient(115deg,rgba(240,250,255,.94),rgba(221,240,255,.82)); }
+.lease-home p { margin:4px 0 0; font-size:.85rem; }
+.preview-lease { display:block; width:100%; border:1px solid #d9e5f2; border-radius:16px; height:min(64dvh,740px); background:white; }
+dialog[data-screen="review"] .sheet-body { padding-inline:12px }
+dialog[data-screen="review"].wide { max-width:780px }
+.fund button:disabled { cursor:default; opacity:1 }
+[data-picture]:not([src]) { visibility:hidden }
+.doc button.link {display:inline-flex; gap:5px; align-items:center; margin-top:4px}
+

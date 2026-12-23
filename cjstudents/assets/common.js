@@ -44,29 +44,101 @@ export function toast(msg, error = false) {
   clearTimeout(timer)
   timer = setTimeout(() => (t.className = ''), 4200)
 }
-export async function request(route, data, initial = false) {
-  const opts = { headers: { 'X-RezFlow': 'portal' }, cache: 'no-store', signal: AbortSignal.timeout(30000) }
-  if (initial) opts.headers['X-Initial'] = 'yes'
-  if (data) {
-    opts.method = 'POST'
-    opts.headers['Content-Type'] = 'application/json'
-    opts.body = JSON.stringify(data)
+import { firebaseKey, scriptUrl } from './config.js'
+const storageKey = 'rezflow.cj.test.session'
+export const configured =
+  /^AIza[a-zA-Z0-9_-]{30,}$/.test(firebaseKey) &&
+  /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{25,}\/exec$/.test(scriptUrl)
+function leave() {
+  sessionStorage.removeItem(storageKey)
+  document.body.style.visibility = 'hidden'
+  location.replace('../signin/')
+  throw Error('Sign in to open your portal.')
+}
+async function post(url, payload, google = false) {
+  const opts = {
+    method: 'POST',
+    mode: 'cors',
+    credentials: 'omit',
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer',
+    headers: { 'Content-Type': google ? 'application/json' : 'text/plain;charset=UTF-8' },
+    signal: AbortSignal.timeout(90000),
+    body: JSON.stringify(payload),
   }
-  let r, j
+  let j
   try {
-    r = await fetch('../api/' + route, opts)
-    if (
-      r.status === 401 ||
-      (initial && (r.status === 404 || !r.headers.get('content-type')?.includes('application/json')))
-    ) {
-      location.replace('../signin/')
-      throw Error()
-    }
+    const r = await fetch(url, opts)
     j = await r.json()
   } catch {
-    throw Error('Connection lost. Check your connection and refresh to see what was saved.')
+    throw Error('We couldn’t connect. Refresh to check what was saved before trying again.')
   }
-  if (!r.ok || !j.ok) throw Error(j.error || 'Please try again.')
+  if (google) {
+    if (!j.error) return j
+    const code = j.error.message?.split(' ')[0]
+    throw Error(
+      {
+        EMAIL_EXISTS: 'Try signing in or use Forgot password.',
+        TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many requests. Try again later.',
+        WEAK_PASSWORD: 'Choose a stronger password.',
+        PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'Use a stronger password with at least 10 characters.',
+        INVALID_LOGIN_CREDENTIALS: 'Check your email and password.',
+        INVALID_PASSWORD: 'Check your email and password.',
+        EMAIL_NOT_FOUND: 'Check your email and password.',
+        INVALID_EMAIL: 'Enter a valid email address.',
+        OPERATION_NOT_ALLOWED: 'The residence needs to enable email sign-in.',
+      }[code] || 'We couldn’t complete that account request. Please try again.',
+    )
+  }
+  return j
+}
+const firebase = (action, d) =>
+  post(
+    'https://identitytoolkit.googleapis.com/v1/accounts:' + action + '?key=' + encodeURIComponent(firebaseKey),
+    d,
+    true,
+  )
+export async function request(action, data, initial = false) {
+  const auth = ['signin', 'signup', 'forgot'].includes(action)
+  const session = sessionStorage.getItem(storageKey)
+  if (!auth && (!configured || !session)) leave()
+  if (!configured) throw Error('The residence is still connecting the portal.')
+  if (auth) {
+    const email = data.email.trim()
+    if (action === 'forgot') {
+      await firebase('sendOobCode', { requestType: 'PASSWORD_RESET', email })
+      return { ok: true }
+    }
+    const { idToken } = await firebase(action === 'signup' ? 'signUp' : 'signInWithPassword', {
+      email,
+      password: data.password,
+      returnSecureToken: true,
+    })
+    const j = await post(scriptUrl, { action, idToken })
+    if (j.code === 'VERIFY' || (j.ok && action === 'signup')) {
+      try {
+        await firebase('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken })
+      } catch {
+        throw Error('Your account exists. Sign in again later to request a new verification email.')
+      }
+      if (action === 'signin')
+        throw Error('Check your inbox for the new verification link, then sign in again.')
+    }
+    if (!j.ok) throw Error(j.error || 'Please try again.')
+    if (action === 'signin') {
+      if (!/^[a-f0-9]{64}$/.test(j.session)) throw Error('Could not open your portal.')
+      sessionStorage.setItem(storageKey, j.session)
+    }
+    return j
+  }
+  let j
+  try {
+    j = await post(scriptUrl, { ...data, action, session })
+  } finally {
+    if (action === 'signout') leave()
+  }
+  if (j.code === 'AUTH') leave()
+  if (!j.ok) throw Error(j.error || 'Please try again.')
   return j
 }
 export function busy(b, text = 'Saving…') {
