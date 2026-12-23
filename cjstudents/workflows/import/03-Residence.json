@@ -1,0 +1,434 @@
+{
+  "name": "RezFlow CJ 03-Residence (TEST)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "ff1b7057-5737-4f3f-a6b2-fe1ec8846a16",
+      "webhookId": "3becaa52-3ec9-4898-8820-4ae3ca93f3e4",
+      "name": "cj-request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-request",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "68389c68-f142-4d23-9738-0f26877514e0",
+      "name": "Set request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "59639378-de45-406d-9a58-edb012fd8a9a",
+              "name": "action",
+              "value": "request",
+              "type": "string"
+            },
+            {
+              "id": "0587fd48-eb02-41c1-af44-3c5426e38b80",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "8473fab3-2d07-47e9-9a11-8d4f78e9f519",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'request' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "10a133d8-6c29-4334-907e-9ec1f955f573",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4b0d4d37-26a8-4175-9229-d20b22b66b17",
+      "webhookId": "6b917303-4db0-4645-a91d-b196ab52f407",
+      "name": "cj-visitor-pin",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-visitor-pin",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "a4ea5b7a-58e8-464a-bc1c-f83b7a2938ac",
+      "name": "Set visitor",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9d1169d9-6dc6-4be7-a33c-1cfd3b01dbea",
+              "name": "action",
+              "value": "visitor",
+              "type": "string"
+            },
+            {
+              "id": "021bb635-a9b4-4254-a70b-516dee91b5f9",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "beccf00f-1ea5-482c-a490-06f565dfa60b",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'visitor' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "14199da1-353b-4e79-a000-965fdd295ef3",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b0260e46-da47-4c62-80e9-0992133c4663",
+      "webhookId": "9c95dbe8-269a-47a2-a66a-b80cdcffbbca",
+      "name": "cj-log-snag",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-log-snag",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "e28763c1-9778-4678-816f-31aa5017f09f",
+      "name": "Set snag",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        400
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8298272c-b8d5-4cdb-8fc8-49a0d37b4b10",
+              "name": "action",
+              "value": "snag",
+              "type": "string"
+            },
+            {
+              "id": "061167e0-89d6-4a6e-b241-fca7fb3def1a",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "9f8d66d4-a13f-4836-be38-70f376e45808",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'snag' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "a97a6109-f293-429e-a5a7-4d51726cbccc",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5c944f0b-271c-4eab-9a18-ccf78499da4d",
+      "webhookId": "da3e952d-5ce6-4261-adb4-4ba9a7ce47b0",
+      "name": "cj-housekeeping",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-housekeeping",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "f2d759af-d4fb-4124-a462-0408643bc76e",
+      "name": "Set housekeeping",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        600
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d81ff708-fd21-4cb8-9e41-1fddd228d086",
+              "name": "action",
+              "value": "housekeeping",
+              "type": "string"
+            },
+            {
+              "id": "2d0a0140-b46d-4706-921e-09b27162c5bd",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "772063eb-1b5d-48bc-8b82-a48765f8f5bb",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'housekeeping' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "ebfee66e-5a8e-4816-bddb-863a647cba1c",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4703da41-d980-4c47-b0ad-5a013e3f9656",
+      "webhookId": "080fdc5f-8e2d-4db6-b963-148e8a590299",
+      "name": "cj-maintenance-chat",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        800
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-maintenance-chat",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "4cd117a0-b184-4fe8-a06c-6acdaa0392b3",
+      "name": "Set maintenance-chat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        800
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e6d51c7-cfbd-4d48-9df1-7121ad8bf30b",
+              "name": "action",
+              "value": "maintenance-chat",
+              "type": "string"
+            },
+            {
+              "id": "b51e401f-997c-4d5b-ba72-090269a4b8e2",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "e8c98c1f-3c37-4d97-bacb-d8cac2377b92",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'maintenance-chat' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "1b300432-0cd4-4f3e-ac4d-7f79f41f4982",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2672f7c7-3d3e-4a73-b9f2-b132f2f64b5d",
+      "webhookId": "2c0bbd1a-4b18-4885-939a-eb424dd65e1c",
+      "name": "cj-staff-sync",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1000
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-staff-sync",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "168dccde-fd22-4a0c-af15-b145c8762664",
+      "name": "Set sync",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        1000
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "28d96c5d-2834-4755-8b11-ed3dd222263e",
+              "name": "action",
+              "value": "sync",
+              "type": "string"
+            },
+            {
+              "id": "842b70bf-3e1e-4f04-98b7-445d57d91be0",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "abbe4f6f-e86e-4ae5-95b1-f6418dd60d67",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'sync' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "11aab507-b1be-4674-8bf3-709d7ce360e3",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "cj-request": {
+      "main": [
+        [
+          {
+            "node": "Set request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-visitor-pin": {
+      "main": [
+        [
+          {
+            "node": "Set visitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-log-snag": {
+      "main": [
+        [
+          {
+            "node": "Set snag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-housekeeping": {
+      "main": [
+        [
+          {
+            "node": "Set housekeeping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-maintenance-chat": {
+      "main": [
+        [
+          {
+            "node": "Set maintenance-chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-staff-sync": {
+      "main": [
+        [
+          {
+            "node": "Set sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

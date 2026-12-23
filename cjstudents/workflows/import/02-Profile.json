@@ -1,0 +1,504 @@
+{
+  "name": "RezFlow CJ 02-Profile (TEST)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "127d228c-9baf-4447-87fa-06ff30517bc8",
+      "webhookId": "a62bad98-efd4-4573-9e72-c97045281234",
+      "name": "cj-init-profile",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-init-profile",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "af7ce886-eab3-4eec-b8a0-157a4b925b9b",
+      "name": "Set init",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "76f20c2b-0610-4130-87b1-83731545c64e",
+              "name": "action",
+              "value": "init",
+              "type": "string"
+            },
+            {
+              "id": "8c8b92f6-73bc-49aa-ae92-6822c7ed0269",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "defc7094-d96a-4f62-81a1-42ffa5b90e7c",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'init' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "13432860-95ed-48dc-88c2-b177ffd950ec",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a9049a63-36a3-47f4-a1f5-fb89be5f1f07",
+      "webhookId": "704af246-af39-4f64-8299-a51f3fd35e60",
+      "name": "cj-update-profile",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-update-profile",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "1af3780d-1653-4f81-9ebe-6366a2816d23",
+      "name": "Set profile",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e914accb-d472-4cfb-87f5-50cb3287f2b4",
+              "name": "action",
+              "value": "profile",
+              "type": "string"
+            },
+            {
+              "id": "59b5941c-02c1-433d-83e2-920c9d9c1157",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "3a20f715-8a0f-495d-9733-c96f35b48d22",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'profile' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "af15a58b-bca4-4968-b98c-73ddb9fec7a4",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "47b0ead5-04a2-44a2-8d67-b7434ff24f9a",
+      "webhookId": "786a08ae-c776-4153-b6c7-d58c4afdbbf5",
+      "name": "cj-funding",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-funding",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "f6c8ad50-6146-4aff-bee4-fdc0f8e057c0",
+      "name": "Set funding",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        400
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8207e83d-dd9e-4ce2-80b2-865f1336e706",
+              "name": "action",
+              "value": "funding",
+              "type": "string"
+            },
+            {
+              "id": "5d6492a0-a587-4c7d-9f7d-fc660cfcd176",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "e475b68b-97ad-488e-a75a-2aaf4cd99d2f",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'funding' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "fac2b8b0-fe4f-4ce0-8e9e-9c3d3beeaeaf",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "efa374d2-c94c-4a4d-8b4f-ed59255eb535",
+      "webhookId": "8db0913c-978d-4b75-afcc-22a35c63ae15",
+      "name": "cj-documents",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-documents",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "2905a242-a2aa-44ac-99a8-ea2c690e8b12",
+      "name": "Set document",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        600
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4a690d45-3f4e-4200-a911-6d365da06468",
+              "name": "action",
+              "value": "document",
+              "type": "string"
+            },
+            {
+              "id": "65a94f5d-9cae-498d-85e6-3cb81be11ca8",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "869f0f77-a3bf-42db-b1c8-34b59e0f821e",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'document' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "9a56e61a-92a8-4376-974b-278d03227520",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "554b39c9-edd1-4a07-875a-51b90caa2b7d",
+      "webhookId": "a5b395ab-a52e-427a-bced-028c62d8a0de",
+      "name": "cj-profile-photo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        800
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-profile-photo",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "7da30a3a-f350-4241-aedb-c69b7ad91021",
+      "name": "Set photo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        800
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "efee2fc3-dfde-47e0-afbe-a073c7d39d23",
+              "name": "action",
+              "value": "photo",
+              "type": "string"
+            },
+            {
+              "id": "951a7396-debb-4959-8323-503d46e2b9ff",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "8a088b8f-aaef-421e-b322-6c021f9fe59e",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'photo' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "76de3c38-8336-4f63-b3a3-c48d6f5747cd",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6ad7d981-dc71-4cb1-a7bb-ef8ef4f45b1e",
+      "webhookId": "46db125e-0fda-48ff-bd85-fc66eb9c4dac",
+      "name": "cj-portal-state",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1000
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-portal-state",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "6e83e642-3504-4e6f-9dd7-202f51b12a25",
+      "name": "Set state",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        1000
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41f8224e-ae3c-4160-8408-f4b4c048c874",
+              "name": "action",
+              "value": "state",
+              "type": "string"
+            },
+            {
+              "id": "9e08cc6c-b7f8-494a-87dc-e1d30339749e",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "8eea76b6-9346-405e-9e9d-412c52dea2e4",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'state' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f999526d-6ee1-427b-ba52-61b8ad171a0c",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "64ff53a5-df1a-4a84-8c48-d0d9768771fb",
+      "webhookId": "b0f67193-6d4d-4819-a11f-7dd8ec038469",
+      "name": "cj-sign-lease",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cj-sign-lease",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "4ecf5a75-6f40-454c-874d-478116e38c4e",
+      "name": "Set lease",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        330,
+        1200
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "675d053e-d27a-4c18-b15f-233f61e77fa9",
+              "name": "action",
+              "value": "lease",
+              "type": "string"
+            },
+            {
+              "id": "627b7140-4868-46f2-b626-cec2efbd3f0c",
+              "name": "eventId",
+              "value": "={{ String($json.body?.eventId || '').slice(0, 36) }}",
+              "type": "string"
+            },
+            {
+              "id": "dd83c044-3d95-4ceb-abc0-378a47c9997f",
+              "name": "accepted",
+              "value": "={{ $json.body?.test === true && $json.body?.action === 'lease' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(String($json.body?.eventId || '')) && !!DateTime.fromISO(String($json.body?.occurredAt || '')).isValid }}",
+              "type": "boolean"
+            },
+            {
+              "id": "9a23de1e-9bf8-4dd1-aad5-d0544eb93ff7",
+              "name": "mode",
+              "value": "test",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "cj-init-profile": {
+      "main": [
+        [
+          {
+            "node": "Set init",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-update-profile": {
+      "main": [
+        [
+          {
+            "node": "Set profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-funding": {
+      "main": [
+        [
+          {
+            "node": "Set funding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-documents": {
+      "main": [
+        [
+          {
+            "node": "Set document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-profile-photo": {
+      "main": [
+        [
+          {
+            "node": "Set photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-portal-state": {
+      "main": [
+        [
+          {
+            "node": "Set state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cj-sign-lease": {
+      "main": [
+        [
+          {
+            "node": "Set lease",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

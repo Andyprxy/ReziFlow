@@ -1,0 +1,16 @@
+{
+  "residences": {
+    "cjstudents": "CJ Students",
+    "adowa": "Adowa",
+    "tkc": "TKC",
+    "umojaresidence": "Umoja Residence",
+    "billiongroup": "Billion Group"
+  },
+  "portals": {
+    "portal": "Student portal",
+    "admin": "Management portal",
+    "maintenance": "Maintenance portal",
+    "security": "Security portal",
+    "transport": "Transport portal"
+  }
+}
